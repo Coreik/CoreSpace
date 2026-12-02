@@ -1,126 +1,106 @@
 # Ghar Labs — Episode 01
-## Wall-hung vs floor-mounted toilet: what's inside the wall, in centimetres
+## Why your whole bathroom floor gets wet: wet & dry zones
 
-**Video:** `GharLabs_Ep01_WallHung_vs_FloorMounted.mp4` · 1080×1920 · 45 s · 15 cuts (one every 3 s) · silent track; record the voice below and lay it over the video.
-**Source of the animation:** `reel.html` (edit a scene there and re-render).
+**Video:** `GharLabs_Ep01_Wet_Dry_Zones.mp4` · 1080×1920 · 45 s · 15 cuts (one every 3 s) · voice-over mixed in (−14 LUFS) with a soft tick on every cut.
+**Voice-over only:** `GharLabs_Ep01_voiceover.wav`, for an editor who wants to add music underneath.
+**Animation source:** `reel.html`. Edit a scene and re-render.
 
----
-
-## 1. Hook analysis: why this episode and this hook
-
-I scored the 10 hook-A options from Series 1 against what an educational episode needs: proven search demand, a researchable answer with no assumptions, a dimension-led payoff (from dimensions.com), something we can show with no human figure, and a real curiosity gap.
-
-| # | Hook (Series 1) | Search demand (Google autocomplete, India) | Answer with no assumptions? | Dimension-led | No human figure possible | Curiosity gap | Score /10 |
-|---|---|---|---|---|---|---|---|
-| 9 | Wall-hung toilet: will it break? | **Very strong.** "wall hung toilet weight limit / capacity / in kg", "is wall hung toilet safe", "…disadvantages", "…dimensions cm" | **Yes.** 400 kg (EN 997), sizes from dimensions.com, cistern depth from Geberit | **Yes.** Toilet depth, clearances, seat height | Yes | Fear + objection | **9** |
-| 8 | Wet & dry zones | Strong ("wet and dry area in bathroom…") | Mostly. Needs layout sizes | Yes | Yes | Medium | 8 |
-| 7 | Best bathroom tiles | Strong | Partly. Slip ratings need a standard per product | Weak | Yes | Medium | 6 |
-| 4 | 5 leakage causes | Very strong | Partly. Waterproofing heights vary by code and product | Weak | Yes | High | 7 |
-| 2 | Leak from the flat above | Strong | Partly. Who pays depends on society bylaws | No | Yes | High | 6 |
-| 3 | Leak without breaking tiles | Strong | Partly. Needs on-site diagnosis | No | Yes | High | 6 |
-| 1, 5, 6 | Cost / price hooks | Strongest for Bangalore | **No.** Needs CoreBath's own rates | No | Yes | High | Hold until rates are fixed |
-| 10 | Where to buy fittings | Local | Partly. Prices change | No | Yes | Medium | 5 |
-
-**Winner: Reel 9, rebuilt for Ghar Labs.** It is the only topic where every fact on screen has a published source today, and it maps onto a huge question cluster people already type into Google. The original hook needed a person sitting on the WC, so it was rewritten to show no human figure.
-
-**Final hook (0–3 s):** *"Will a wall-hung toilet break? Look inside the wall."*
-- **Fear + question:** "break" is the actual objection people search ("is wall hung toilet safe", "weight limit in kg").
-- **An open loop:** "look inside the wall" promises a reveal, and the reveal (the steel frame, then 400 kg) lands by second 12.
-- **Short:** 9 words. It fits 3 seconds and works on mute, with the same words as the caption.
-
-A/B alternatives for a repost:
-- B: "Wall-hung toilets save space. Sometimes only 2 centimetres."
-- C: "Before you buy a wall-hung toilet, check one thing in your floor."
+> The voice is a synthetic guide track (Piper TTS, "Ryan" voice). It's timed exactly to the cuts. To use your own voice, record the script below over the video. Each line starts on its cut and is under 3 s.
 
 ---
 
-## 2. Shot list (a cut every 3 s)
+## Why this is Episode 01
+- **It applies to everyone.** Almost every Indian bathroom has a wet floor after a shower, whether you're renovating, building or renting.
+- **Search demand.** Google India completes "wet and dry area in bathroom", "…separation", "…design", "…partition", and "small bathroom design" surfaces after 8 characters.
+- **Engagement.** It ends on an A/B layout question, which drives comments (the same mechanic as your reference reel 5).
+- **Every number has a source** (see section 5). Nothing is assumed.
 
-| # | Time | Section | Visual (no humans; line drawings on off-white, one blue accent, red only for warnings) | Caption on screen |
-|---|---|---|---|---|
-| 1 | 0–3 | **Hook** | Side elevation of a wall-hung WC, big blue "?", red arrow pointing down, dashed hint behind the wall | *Will a wall-hung toilet break?* |
-| 2 | 3–6 | **Intro** | Ghar Labs ident: a house outline with a lab flask, "Episode 01 · Wall-hung vs floor-mounted WC" | (title card) |
-| 3 | 6–9 | Reveal | Wall fades to ghost; steel frame + concealed cistern draw in behind it | *Bolted to a steel frame* |
-| 4 | 9–12 | Proof | A "400 kg" block drops onto the pan; tag "European standard EN 997 · static load" | *Must carry 400 kg* |
-| 5 | 12–15 | Size | Floor-mounted WC elevation, dimension 71–72 cm | *Floor-mounted: ~72 cm deep* |
-| 6 | 15–18 | Size | Wall-hung pan over a ghosted floor WC, dimension 53.5–57 cm | *Wall-hung: 53.5–57 cm* |
-| 7 | 18–21 | Catch | Frame + cistern behind the wall, dimension 8–12 cm | *But the cistern needs 8–12 cm* |
-| 8 | 21–24 | Insight | Split screen: new false wall (red) **2–10 cm saved** vs existing duct (blue) **14–18 cm saved** | *Use the duct, keep the space* |
-| 9 | 24–27 | Clearance | Plan view: clear zone in front of the WC, 61 cm min line, 91 cm ideal | *In front: 61 cm min, 91 ideal* |
-| 10 | 27–30 | Clearance | Plan view: side wall, centreline, 56 cm | *Centre to side wall: 56 cm* |
-| 11 | 30–33 | Benefit | Pan ghosted at three heights, dimension 38–49 cm | *Seat height: your choice* |
-| 12 | 33–36 | Benefit | Shaded open floor under the pan, sweep arrow | *Floor stays open for cleaning* |
-| 13 | 36–39 | Check | Blue outlet pipe running into the wall (P-trap) | *Needs a wall outlet (P-trap)* |
-| 14 | 39–42 | Warning | Floor WC with a red outlet into the floor (S-trap), "!" icon | *Floor outlet? Re-plumb first* |
-| 15 | 42–45 | **CTA** | Ghar Labs end card, Save / Follow buttons, "Next: wet & dry zones" | *Save it. Follow for Ep 02* |
+**Hook (0–3 s):** *"Why is your whole bathroom floor wet after one shower?"*
+A problem every viewer has felt, framed as a question, with the answer promised. It works on mute because the caption says it too.
 
 ---
 
-## 3. Voice script
+## 2. Shot list: a different camera angle on every cut
 
-Pace: calm, confident, about 3 words a second. One line per cut; start each line on the cut. Total: 133 words in 45 s.
+| # | Time | Angle | Camera move | Visual | Caption |
+|---|---|---|---|---|---|
+| 1 | 0–3 | **Isometric** | Push-in | 3D cut-away bathroom; water spreads across the entire floor; drips | *Whole floor wet?* |
+| 2 | 3–6 | **Front / ident** | Pull-out | Ghar Labs mark (house + lab flask) · Episode 01 · Wet & dry zones | — |
+| 3 | 6–9 | **Plan (top-down)** | Pan left | 8 × 5 ft bathroom: shower, WC, basin, door; 244 cm and 152 cm dimensions | *A standard 8 × 5 ft bathroom* |
+| 4 | 9–12 | **Section (side cut)** | Tilt up | One trap mid-floor; both halves slope into it; animated water flow | *One central trap = wet everywhere* |
+| 5 | 12–15 | **Plan** | Push-in | Room split: blue WET zone (far end) / grey DRY zone; dashed divider | *Shower at the far end* |
+| 6 | 15–18 | **Isometric** | Pan right | Glass screen rises out of the floor at the zone line | *Glass keeps the spray in* |
+| 7 | 18–21 | **Detail plan (close-up)** | Push-in | Shower enclosure, 76 cm × 76 cm, 30″ circle | *Shower: 76 × 76 cm min* |
+| 8 | 21–24 | **Section** | Pan left | Wet zone falls to its own drain; dry floor stays level and dry | *Wet zone gets its own drain* |
+| 9 | 24–27 | **Elevation (shower wall)** | Tilt up | Waterproofing band rises to 1.8 m | *Waterproof to 1.8 m* |
+| 10 | 27–30 | **Elevation (dry wall)** | Pan right | 15 cm waterproofing band along the floor, WC + basin | *Other walls: 15 cm min* |
+| 11 | 30–33 | **Detail plan (zoom on dry zone)** | Push-in | 61 cm clear zone in front of the WC | *61 cm clear in front* |
+| 12 | 33–36 | **Isometric aerial (from the door)** | Pull-out | Door on the dry side, arrow "enter → dry side", glass beyond | *Door opens to the dry side* |
+| 13 | 36–39 | **Plan, side by side** | Pan left | A: shower at the far end · B: shower by the door (red) | *A or B? Comment below* |
+| 14 | 39–42 | **Checklist card** | Tilt | 5 rows: WET · 76 cm · DRAIN · 1.8 m · 61 cm | *Save this before you tile* |
+| 15 | 42–45 | **End card** | Pull-out | Ghar Labs · Save / Follow · Next: wall-hung vs floor-mounted WC | *Save it. Follow Ghar Labs* |
 
-| Cut | Time | Voice over |
-|---|---|---|
-| 1 | 0:00 | Will a wall-hung toilet break? Look inside the wall. |
-| 2 | 0:03 | This is Ghar Labs. Episode one: wall-hung versus floor-mounted. |
-| 3 | 0:06 | It isn't hanging on tiles. It's bolted to a steel frame. |
-| 4 | 0:09 | Under the European standard, it must carry four hundred kilos. |
-| 5 | 0:12 | Now, size. A floor-mounted toilet sticks out about seventy-two centimetres. |
-| 6 | 0:15 | A wall-hung pan? Just fifty-three to fifty-seven. |
-| 7 | 0:18 | But its cistern needs eight to twelve centimetres inside the wall. |
-| 8 | 0:21 | Build a new false wall, you save a little. Use an existing duct, you save it all. |
-| 9 | 0:24 | Either way, keep sixty-one centimetres clear in front. Ninety-one is better. |
-| 10 | 0:27 | And fifty-six centimetres from its centre to the side wall. |
-| 11 | 0:30 | Bonus: you choose the seat height — thirty-eight to forty-nine centimetres. |
-| 12 | 0:33 | And the floor underneath stays open for cleaning. |
-| 13 | 0:36 | One check first: wall-hung needs a wall outlet — a P-trap. |
-| 14 | 0:39 | If your toilet drains into the floor, that's an S-trap. Re-plumb before you buy. |
-| 15 | 0:42 | Save this for your bathroom plan. Follow Ghar Labs for episode two. |
+Angle rhythm: ISO → FRONT → PLAN → SECTION → PLAN → ISO → DETAIL → SECTION → ELEVATION → ELEVATION → DETAIL → AERIAL → PLAN × 2 → CARD → END. No two consecutive cuts share an angle *and* a camera move. A small blue label (e.g. "SECTION") names the view in the top-left of each shot, like a drawing sheet.
 
-**Recording notes**
-- Lines 8 and 14 are the longest (about 15 words). Read them briskly or trim them: "New false wall? Little saved. Existing duct? All of it." / "Floor outlet? That's an S-trap. Re-plumb first."
-- Hit the numbers clearly. They are the value people save the reel for.
-- Leave a beat (no music duck) on cut 2 so the Ghar Labs name lands.
-- Music: a low, steady, minimal bed at about −18 dB under the voice, with a soft tick on every cut.
+---
+
+## 3. Voice-over script (as recorded)
+
+| Cut | Starts | Line | Length |
+|---|---|---|---|
+| 1 | 0:00 | Why is your whole bathroom floor wet after one shower? | 2.8 s |
+| 2 | 0:03 | Ghar Labs episode one: wet and dry zones. | 2.8 s |
+| 3 | 0:06 | Take a standard eight by five foot bathroom. | 2.4 s |
+| 4 | 0:09 | One central trap. Water runs across the whole floor. | 2.8 s |
+| 5 | 0:12 | The fix: shower at the far end. That's your wet zone. | 2.8 s |
+| 6 | 0:15 | A glass screen keeps the spray inside it. | 2.1 s |
+| 7 | 0:18 | Shower: at least seventy-six centimetres each way. | 2.7 s |
+| 8 | 0:21 | Then slope the wet zone to its own drain. | 2.2 s |
+| 9 | 0:24 | Waterproof shower walls to one point eight metres. | 2.6 s |
+| 10 | 0:27 | Every other wall: at least fifteen centimetres up. | 2.7 s |
+| 11 | 0:30 | Dry zone: sixty-one centimetres clear in front. | 2.7 s |
+| 12 | 0:33 | And the door opens into the dry side. | 1.9 s |
+| 13 | 0:36 | So, layout A or B? Tell me in the comments. | 2.7 s |
+| 14 | 0:39 | Here is the whole checklist on one screen. | 2.0 s |
+| 15 | 0:42 | Save this before you tile. Follow Ghar Labs. | 2.7 s |
+
+**If you record it yourself:** calm and confident, about 3 words a second. Start each line 0.1 s after the cut. Land hard on the numbers (76, 1.8, 61); they are what people save the reel for.
 
 ---
 
 ## 4. Instagram caption
 
-> Will a wall-hung toilet break? 🧪 Ghar Labs Ep 01
+> Why is your whole bathroom floor wet after one shower? 🧪 Ghar Labs Ep 01
 >
-> → Rated for 400 kg under the European standard EN 997
-> → Pan depth 53.5–57 cm vs 71–72 cm for floor-mounted
-> → The cistern still needs 8–12 cm inside the wall
-> → Clearances: 61 cm in front (91 ideal), 56 cm from centre to side wall
-> → Wall-hung needs a wall outlet (P-trap). Floor drain (S-trap)? Re-plumb first.
+> → Put the shower at the far end, away from the door
+> → Glass screen at the zone line
+> → Shower at least 76 × 76 cm
+> → Wet zone slopes to its own drain
+> → Waterproof shower walls to 1.8 m, other walls at least 15 cm
+> → Keep 61 cm clear in front of the WC and basin
 >
-> Save this for your bathroom plan. Follow for Ep 02: wet & dry zones.
+> Layout A or B? Comment below 👇 Save this before you tile.
 >
-> #gharlabs #wallhungtoilet #bathroomdesign #bathroomrenovation #bangalorehomes
+> #gharlabs #bathroomdesign #wetanddry #smallbathroom #bathroomrenovation #bangalorehomes
 
-**Cover text:** "Will it break? 400 kg." over the frame-reveal still (cut 4).
+**Cover text:** "Whole floor wet? Fix it in 5 numbers." over the plan-view split (cut 5).
 
 ---
 
-## 5. Fact sheet: every on-screen claim and its source
+## 5. Fact sheet: every on-screen number and its source
 
 | Claim | Figure | Source |
 |---|---|---|
-| Wall-hung WC load requirement | 400 kg | Geberit, "Statics": wall-hung WC and bidet ceramics must withstand loads up to 400 kg under the European standard; frames are designed for it — https://www.geberit.com/en/company/products/know-how/statics · Geberit annual report, statics — https://annualreport.geberit.com/reports/geberit/annual/2016/gb/English/5050/statics.html · EN 997 lists "5.4 Static load" — https://www.din.de/de/mitwirken/normenausschuesse/naw/wdc-beuth:din21:295727385/toc-3019072/download |
-| Floor-mounted depth | 71 cm (TOTO Drake two-piece), 72.2 cm (TOTO Aimes one-piece) | https://www.dimensions.com/element/toto-drake-two-piece-toilet · https://www.dimensions.com/element/toto-aimes-one-piece-toilet-washlet |
-| Wall-hung depth | 53.5 cm (TOTO Aquia), 57 cm (Swiss Madison Concorde) | https://www.dimensions.com/element/toto-aquia-wall-hung-toilet · https://www.dimensions.com/element/swiss-madison-concorde-wall-hung-toilet |
-| Wall-hung seat height | 38–49 cm (set at install) | Same two dimensions.com pages ("Height (Seat): 15–19" / 38–49 cm") |
-| Floor-mounted seat height | 39.8 cm / 43.5 cm | Same TOTO Drake / Aimes pages |
-| Concealed cistern depth | 8 cm (slim) / 12 cm (standard) | Geberit Duofix brochure — https://cdn-geberit-country-uk.prod.web.geberit.com/_assets/local-media/literature/brochures/need-a-frame-for-all-applications-geberit-duofix.pdf |
-| Space saved | 14–18.5 cm (pan only); 2–10.5 cm if a new 8–12 cm false wall is built | Arithmetic from the rows above: (71–72) − (53.5–57); minus 8–12 |
-| Front clearance | 61 cm minimum, 91 cm recommended | https://www.dimensions.com/element/toilet-clearances |
-| Side clearance | 56 cm minimum, from WC centre to side wall | https://www.dimensions.com/element/toilet-clearances |
-| P-trap / S-trap | Wall-hung pans exit into the wall (P-trap); a P-trap pan won't connect to a floor drain without changing the drain | https://www.studiomatrx.org/guides/wall-hung-vs-floor-mounted-wc-india · https://www.studiomatrx.org/guides/plumbing-traps-india · TOTO India wall-hung drawing — https://in.toto.com/wp-content/files4/drawing/CW272M.pdf |
+| Bathroom size used | 244 × 152 cm (8 × 5 ft) | Inside the dimensions.com range for a 1-wall three-quarter bath, 7′–9′6″ × 5′–6′ (2.13–2.9 × 1.52–1.83 m) — https://www.dimensions.com/element/bathroom-three-quarter-bath-1-wall |
+| Shower minimum | 76 × 76 cm (30″), 900 sq in, fits a 30″ circle | US International Residential Code P2708.1 — https://buildingcodetrainer.com/minimum-shower-size/ · https://www.jaspector.com/codes/irc-2018/ch27-plumbing-fixtures/minimum-shower-size-irc-2018/ |
+| Shower wall waterproofing | min 1,800 mm | Pidilite (Dr Fixit) guidance via NBMCW — https://www.nbmcw.com/product-technology/construction-chemicals-waterproofing/concrete-admixtures/waterproofing-of-bathrooms.html · Asian Paints — https://www.asianpaints.com/content/ap/en/home/blogs/waterproofing-bathrooms-guide.html |
+| Other walls | min 150 mm (or vanity height) | Asian Paints (same page as above) |
+| Clear space in front of fixtures | 61 cm (24″) activity clearance minimum | https://www.dimensions.com/element/bathroom-layout-clearances · https://www.dimensions.com/element/toilet-clearances |
+| One central trap → whole floor drains to it | Geometry, shown in section | — |
+| Wet zone to its own drain | Direction only | General practice in the sources above; see the limits below |
 
-**What we deliberately did NOT say (no assumptions)**
-- No prices: wall-hung + frame + cistern cost varies by brand and changes often.
-- No claim that wall-hung is "better". The verdict depends on the wall, the outlet and the duct.
-- The 400 kg figure is the European design requirement that frames are built to. We don't claim a specific Indian brand's rating. Check the frame's own datasheet before installing.
-- The dimensions.com clearances are generic planning figures, not Indian bye-law values.
+**What we deliberately left out (no assumptions)**
+- **No floor-slope number.** Published figures disagree (about 1:50 to 1:100, mostly from one Indian guide site and a UK manufacturer), and the code text (NBC 2016 Part 9, IS 1172) wasn't available to verify. The reel shows the direction of the fall and states no number.
+- **The 76 cm shower minimum is a US code figure.** It's labelled as such on screen. No Indian code minimum was found to quote.
+- **No glass thickness and no prices.** Those belong in a separate, product-specific episode.
+- **Door swing** is shown as a layout choice (enter on the dry side), not as a code rule.
