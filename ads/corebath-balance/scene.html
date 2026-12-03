@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CoreBath — Balance ad (9:16)</title>
+<style>
+  @font-face { font-family: "Poppins"; font-weight: 500; src: url(fonts/poppins-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Poppins"; font-weight: 600; src: url(fonts/poppins-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Poppins"; font-weight: 700; src: url(fonts/poppins-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Anton"; font-weight: 400; src: url(fonts/anton-latin-400-normal.woff2) format("woff2"); }
+
+  :root {
+    --ink: #171717;          /* CoreBath on-surface */
+    --accent: #38B6FF;       /* CoreBath accent ("Bath") */
+    --brown: #2b1f18;
+    --muted: #6b5a4e;
+  }
+  html, body { margin: 0; padding: 0; background: #000; }
+  #scene {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    font-family: "Poppins", sans-serif; color: var(--ink);
+    background:
+      radial-gradient(1200px 900px at 70% 18%, #fbf7f1 0%, rgba(251,247,241,0) 70%),
+      linear-gradient(180deg, #efe7dc 0%, #ebe2d6 62%, #e6dccf 68%, #f1eae0 74%, #ece3d7 100%);
+  }
+  /* soft window light falling across the wall */
+  #light {
+    position: absolute; inset: -400px; pointer-events: none;
+    background: repeating-linear-gradient(115deg,
+      rgba(255,253,248,0) 0px, rgba(255,253,248,0) 120px,
+      rgba(255,253,248,.55) 170px, rgba(255,253,248,.55) 230px,
+      rgba(255,253,248,0) 290px, rgba(255,253,248,0) 420px);
+    filter: blur(38px); opacity: .55; mix-blend-mode: screen;
+  }
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(140% 90% at 50% 45%, rgba(0,0,0,0) 55%, rgba(70,45,25,.16) 100%);
+  }
+  #floorShade {
+    position: absolute; left: 0; right: 0; top: 1290px; height: 140px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(120,90,60,0) 0%, rgba(120,90,60,.07) 55%, rgba(120,90,60,0) 100%);
+  }
+
+  /* logo */
+  #logo {
+    position: absolute; top: 78px; right: 76px; font-weight: 700; font-size: 50px;
+    letter-spacing: -1px; line-height: 1;
+  }
+  #logo .b { color: var(--accent); }
+
+  /* headline */
+  #headline {
+    position: absolute; top: 300px; left: 0; right: 0; text-align: center;
+    font-family: "Anton", sans-serif; font-size: 98px; line-height: 1.06; color: var(--brown);
+    letter-spacing: 1px;
+  }
+  #headline .line { display: block; white-space: nowrap; }
+  #headline .ch { display: inline-block; will-change: transform, opacity; }
+  #sub {
+    position: absolute; top: 538px; left: 0; right: 0; text-align: center;
+    font-weight: 500; font-size: 34px; color: var(--muted); letter-spacing: .2px;
+  }
+  #sub b { color: var(--ink); font-weight: 600; }
+
+  /* see-saw */
+  #shadow {
+    position: absolute; left: 140px; width: 800px; top: 1452px; height: 40px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(90,60,35,.28), rgba(90,60,35,0)); filter: blur(6px);
+  }
+  #ball {
+    position: absolute; left: 492px; top: 1372px; width: 96px; height: 96px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 36% 30%, #f3c89a 0%, #c98d57 28%, #9a6234 62%, #6e4120 100%);
+    box-shadow: inset -6px -10px 18px rgba(60,30,10,.35);
+  }
+  #beam { position: absolute; left: 540px; top: 1350px; width: 0; height: 0; transform-origin: 0 0; }
+  #plank {
+    position: absolute; left: -470px; top: 0; width: 940px; height: 24px; border-radius: 5px;
+    background:
+      repeating-linear-gradient(90deg, rgba(120,70,30,0) 0 70px, rgba(120,70,30,.10) 70px 72px, rgba(120,70,30,0) 72px 160px),
+      linear-gradient(180deg, #e6b585 0%, #c88c58 45%, #a96d3d 100%);
+    box-shadow: 0 8px 14px rgba(80,50,25,.22);
+  }
+
+  .tile {
+    position: absolute; width: 334px; height: 104px; border-radius: 24px;
+    background: linear-gradient(180deg, #f8f4ee 0%, #ece5db 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,.85), inset 0 -5px 0 rgba(120,90,60,.07),
+      0 3px 2px rgba(80,55,35,.14), 0 10px 18px rgba(80,55,35,.13);
+    display: flex; align-items: center; gap: 18px; padding: 0 22px; box-sizing: border-box;
+    transform-origin: 50% 100%;
+  }
+  .tile .ico {
+    flex: none; width: 66px; height: 66px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #6a4f3e 0%, #3e2c21 70%);
+    box-shadow: inset 0 -3px 5px rgba(0,0,0,.25), 0 2px 3px rgba(60,40,25,.2);
+    display: grid; place-items: center;
+  }
+  .tile svg { width: 36px; height: 36px; fill: none; stroke: #f6efe6; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tile .v { font-weight: 700; font-size: 36px; line-height: 1; color: #231a14; letter-spacing: -.5px; }
+  .tile .l { font-weight: 500; font-size: 23px; line-height: 1.15; color: var(--muted); margin-top: 4px; }
+
+  .spark { position: absolute; width: 60px; height: 60px; }
+  .spark i { position: absolute; display: block; width: 4px; border-radius: 2px; background: #3e2c21; transform-origin: 50% 100%; }
+
+  /* product card */
+  #card {
+    position: absolute; left: 66px; width: 404px; height: 588px; border-radius: 16px; overflow: hidden;
+    background: #fbf9f6; transform-origin: 50% 100%;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.9), 0 4px 3px rgba(60,40,25,.12), 0 22px 40px rgba(60,40,25,.20);
+  }
+  #card .top { padding: 22px 24px 0; }
+  #card .mini { font-weight: 700; font-size: 22px; letter-spacing: -.3px; display: flex; justify-content: space-between; align-items: center; }
+  #card .mini .b { color: var(--accent); }
+  #card .mini .tag { font-weight: 600; font-size: 13px; letter-spacing: 1.6px; color: #8a7b70; }
+  #card .kicker { margin-top: 14px; font-weight: 500; font-size: 17px; color: #8a7b70; font-style: italic; }
+  #card h2 { margin: 0; font-weight: 700; font-size: 44px; line-height: 1.05; letter-spacing: -1px; color: var(--ink); }
+  #card .incl { margin-top: 6px; font-weight: 500; font-size: 17px; color: #6b5a4e; }
+  #card .img {
+    margin: 14px 24px 0; height: 250px; border-radius: 10px;
+    background: url(assets/signature.jpg) center 40% / cover;
+  }
+  #card .band {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 128px; padding: 18px 24px; box-sizing: border-box;
+    background: linear-gradient(180deg, #2a2019 0%, #171210 100%); color: #fff;
+  }
+  #card .price { font-weight: 700; font-size: 40px; letter-spacing: -.5px; line-height: 1; }
+  #card .price small { font-weight: 500; font-size: 20px; color: #cdbfb2; margin-left: 8px; letter-spacing: 0; }
+  #card .meta { margin-top: 12px; font-weight: 500; font-size: 20px; color: #cdbfb2; }
+  #card .meta b { color: var(--accent); font-weight: 600; }
+
+  /* CTA */
+  #cta { position: absolute; top: 1556px; left: 0; right: 0; text-align: center; }
+  #cta .pill {
+    display: inline-block; background: var(--ink); color: #fff; font-weight: 600; font-size: 38px;
+    padding: 24px 50px; border-radius: 999px; box-shadow: 0 12px 24px rgba(23,23,23,.22);
+  }
+  #cta .url { margin-top: 22px; font-weight: 600; font-size: 32px; color: var(--brown); }
+  #cta .url span { color: var(--muted); font-weight: 500; }
+  #fine {
+    position: absolute; bottom: 44px; left: 60px; right: 60px; text-align: center;
+    font-weight: 500; font-size: 19px; color: #8f8074; line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="light"></div>
+  <div id="floorShade"></div>
+
+  <div id="logo">Core<span class="b">Bath</span></div>
+
+  <div id="headline">
+    <span class="line" data-text="A COMPLETE BATHROOM."></span>
+    <span class="line" data-text="ONE FIXED PRICE."></span>
+  </div>
+  <div id="sub"><b>Leak-proof.</b> Fixed price. Fixed date.</div>
+
+  <div id="shadow"></div>
+  <div id="ball"></div>
+  <div id="beam">
+    <div id="plank"></div>
+    <!-- tiles + card are injected here -->
+  </div>
+
+  <div id="cta">
+    <div class="pill">Book a ₹999 site visit</div>
+    <div class="url">corebath.in <span>· Bengaluru</span></div>
+  </div>
+  <div id="fine">Core Signature price for a standard bathroom of about 40 sq ft.<br>*The 5-year warranty covers waterproofing only.</div>
+
+  <div id="vignette"></div>
+</div>
+
+<script>
+// ---------- content ----------
+const ICONS = {
+  drop:     '<path d="M12 3.2s6 6.4 6 10.8a6 6 0 0 1-12 0C6 9.6 12 3.2 12 3.2z"/><path d="M9.2 14.4a2.9 2.9 0 0 0 2.8 2.6"/>',
+  flood:    '<path d="M3 9.5c2 0 2.2-1.6 4.5-1.6S9.7 9.5 12 9.5s2.2-1.6 4.5-1.6S19 9.5 21 9.5"/><path d="M3 14c2 0 2.2-1.6 4.5-1.6S9.7 14 12 14s2.2-1.6 4.5-1.6S19 14 21 14"/><path d="M3 18.5c2 0 2.2-1.6 4.5-1.6s2.2 1.6 4.5 1.6 2.2-1.6 4.5-1.6 2.5 1.6 4.5 1.6"/>',
+  shield:   '<path d="M12 3l7 2.8v5.4c0 4.8-3.3 8.3-7 9.8-3.7-1.5-7-5-7-9.8V5.8L12 3z"/><path d="M8.7 12.1l2.3 2.3 4.4-4.6"/>',
+  shower:   '<path d="M5 21V7a3 3 0 0 1 3-3h3a3 3 0 0 1 3 3v1"/><path d="M10 8.5h8"/><path d="M11.5 12v.6M14 12v.6M16.5 12v.6M12.7 15v.6M15.3 15v.6"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5h2M13.5 14.5h2"/>'
+};
+const TILES = [                      // bottom -> top
+  { v: "2-Coat",  l: "Waterproofing", i: "drop",     x: -322, r:  0.0 },
+  { v: "Flood",   l: "Tested",        i: "flood",    x: -312, r: -0.6 },
+  { v: "5-Year",  l: "Warranty*",     i: "shield",   x: -326, r:  0.5 },
+  { v: "Jaquar",  l: "Fixtures",      i: "shower",   x: -310, r: -0.4 },
+  { v: "21-Day",  l: "Handover",      i: "calendar", x: -318, r:  0.6 },
+];
+const TILE_H = 104, GAP = 4;
+const TILE_LAND = [0.30, 0.78, 1.24, 1.68, 2.10];   // landing times (s)
+const CARD_LAND = 2.92;
+const FALL = 0.36;           // fall duration
+const DROP_H = 300;          // tile fall height
+const CARD_DROP_H = 520;
+
+// ---------- build DOM ----------
+const beam = document.getElementById('beam');
+const tiles = TILES.map((t, k) => {
+  const el = document.createElement('div');
+  el.className = 'tile';
+  el.innerHTML = `<div class="ico"><svg viewBox="0 0 24 24">${ICONS[t.i]}</svg></div>
+                  <div><div class="v">${t.v}</div><div class="l">${t.l}</div></div>`;
+  el.style.left = (t.x - 167) + 'px';
+  beam.appendChild(el);
+  return el;
+});
+const card = document.createElement('div');
+card.id = 'card';
+card.innerHTML = `
+  <div class="top">
+    <div class="mini"><span>Core<span class="b">Bath</span></span><span class="tag">BENGALURU</span></div>
+    <div class="kicker">Fixed-price bathroom renovation</div>
+    <h2>Core Signature</h2>
+    <div class="incl">Jaquar fixtures · Large-format tile</div>
+  </div>
+  <div class="img"></div>
+  <div class="band">
+    <div class="price">₹2,20,000<small>fixed</small></div>
+    <div class="meta">~40 sq ft · <b>Ready in 21 days</b></div>
+  </div>`;
+beam.appendChild(card);
+
+// spark marks (like little impact lines)
+const spark = document.createElement('div');
+spark.className = 'spark';
+spark.innerHTML = [[-38, 18], [-12, 26], [14, 18]].map(([a, h], i) =>
+  `<i style="left:${18 + i*12}px; bottom:0; height:${h}px; transform: rotate(${a}deg)"></i>`).join('');
+beam.appendChild(spark);
+
+// headline chars
+document.querySelectorAll('#headline .line').forEach(line => {
+  line.innerHTML = [...line.dataset.text].map(c =>
+    `<span class="ch">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+});
+const chars = [...document.querySelectorAll('#headline .ch')];
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const easeOutCubic = p => 1 - Math.pow(1 - p, 3);
+const easeOutBack = p => { const c = 1.5; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+
+// damped step response: 0 -> 1 with overshoot
+function spring(tau, w = 13, z = 0.32) {
+  if (tau <= 0) return 0;
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * tau) * (Math.cos(wd * tau) + (z / Math.sqrt(1 - z * z)) * Math.sin(wd * tau));
+}
+
+// beam tilt: each tile pushes the left side down, the card brings it back to level
+const TILT_PER_TILE = -0.85;   // degrees (negative = left side down)
+function beamAngle(t) {
+  let a = 0;
+  TILE_LAND.forEach(T => { a += TILT_PER_TILE * spring(t - T, 15, 0.38); });
+  a += (-TILT_PER_TILE * TILES.length) * spring(t - CARD_LAND, 9, 0.30);
+  return a;
+}
+
+// vertical offset of a dropped object, in beam coordinates (0 = resting)
+function dropY(t, landT, h, bounce) {
+  const s = landT - FALL;
+  if (t < s) return null;                               // not yet visible
+  if (t < landT) { const p = (t - s) / FALL; return -h * (1 - p * p); }
+  const q = (t - landT) / 0.22;
+  if (q < 1) return -bounce * Math.sin(Math.PI * q) * (1 - q);
+  return 0;
+}
+function squash(t, landT, amt) {
+  const q = (t - landT) / 0.16;
+  if (q < 0 || q > 1) return 1;
+  return 1 - amt * Math.sin(Math.PI * q);
+}
+
+// ---------- frame ----------
+window.setTime = function (t) {
+  // beam
+  beam.style.transform = `rotate(${beamAngle(t).toFixed(4)}deg)`;
+
+  // tiles
+  tiles.forEach((el, k) => {
+    const y = dropY(t, TILE_LAND[k], DROP_H, 10);
+    if (y === null) { el.style.opacity = 0; return; }
+    const op = clamp((t - (TILE_LAND[k] - FALL)) / 0.14);
+    const top = -(k + 1) * (TILE_H + GAP) + GAP;
+    const sq = squash(t, TILE_LAND[k], 0.05);
+    el.style.opacity = op;
+    el.style.top = (top + y) + 'px';
+    el.style.transform = `rotate(${TILES[k].r}deg) scale(${(2 - sq).toFixed(4)}, ${sq.toFixed(4)})`;
+  });
+
+  // spark on latest landing
+  const lastLand = [...TILE_LAND].reverse().find(T => t >= T);
+  if (lastLand !== undefined && t - lastLand < 0.42) {
+    const k = TILE_LAND.indexOf(lastLand);
+    const p = (t - lastLand) / 0.42;
+    spark.style.opacity = (p < 0.25 ? p / 0.25 : 1 - (p - 0.25) / 0.75).toFixed(3);
+    spark.style.left = (TILES[k].x - 167 - 36) + 'px';
+    spark.style.top = (-(k + 1) * (TILE_H + GAP) + GAP - 52 - 6 * p) + 'px';
+  } else if (t >= TILE_LAND[4] + 0.42 && t < CARD_LAND) {
+    spark.style.opacity = 0;
+  } else if (t >= CARD_LAND) {
+    // the reference keeps a small mark on the top tile once balanced
+    const p = clamp((t - CARD_LAND - 0.1) / 0.3);
+    spark.style.opacity = (p * 0.9).toFixed(3);
+    spark.style.left = (TILES[4].x - 167 - 36) + 'px';
+    spark.style.top = (-(5) * (TILE_H + GAP) + GAP - 52) + 'px';
+  } else spark.style.opacity = 0;
+
+  // card
+  const cy = dropY(t, CARD_LAND, CARD_DROP_H, 16);
+  if (cy === null) card.style.opacity = 0;
+  else {
+    card.style.opacity = clamp((t - (CARD_LAND - FALL)) / 0.12);
+    card.style.top = (-588 + cy) + 'px';
+    const sq = squash(t, CARD_LAND, 0.035);
+    card.style.transform = `scale(${(2 - sq).toFixed(4)}, ${sq.toFixed(4)})`;
+  }
+
+  // headline: letter-by-letter rise + fade
+  const H0 = 3.25;
+  chars.forEach((c, i) => {
+    const p = clamp((t - H0 - i * 0.028) / 0.42);
+    const e = easeOutCubic(p);
+    c.style.opacity = e.toFixed(3);
+    c.style.transform = `translateY(${((1 - e) * 46).toFixed(2)}px)`;
+    c.style.filter = p < 1 ? `blur(${((1 - e) * 6).toFixed(2)}px)` : 'none';
+  });
+
+  // sub line
+  const sp = easeOutCubic(clamp((t - 4.45) / 0.5));
+  const sub = document.getElementById('sub');
+  sub.style.opacity = sp; sub.style.transform = `translateY(${(1 - sp) * 20}px)`;
+
+  // CTA
+  const cp = clamp((t - 4.9) / 0.55);
+  const cta = document.getElementById('cta');
+  cta.style.opacity = easeOutCubic(cp);
+  cta.style.transform = `translateY(${(1 - easeOutCubic(cp)) * 30}px) scale(${(0.92 + 0.08 * easeOutBack(cp)).toFixed(4)})`;
+  const fp = clamp((t - 5.3) / 0.5);
+  document.getElementById('fine').style.opacity = fp * 0.95;
+
+  // logo is always on, light drifts slowly
+  document.getElementById('light').style.transform = `translateX(${(t * 6).toFixed(2)}px)`;
+};
+
+window.setTime(window.PREVIEW_T ?? 0);
+// live preview when opened in a browser
+if (!navigator.webdriver) {
+  const DUR = 8.0; let t0 = performance.now();
+  (function loop(now) { const t = ((now - t0) / 1000) % (DUR + 0.6); window.setTime(t); requestAnimationFrame(loop); })(t0);
+}
+</script>
+</body>
+</html>
