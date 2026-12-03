@@ -1,59 +1,76 @@
 1
-00:00:00,100 --> 00:00:02,950
-Why is your whole bathroom floor wet after one shower?
+00:00:00,080 --> 00:00:03,308
+If your whole bathroom floor gets wet after every shower,
 
 2
-00:00:03,100 --> 00:00:05,950
-Ghar Labs episode one: wet and dry zones.
+00:00:03,308 --> 00:00:04,894
+the problem isn't the tiles.
 
 3
-00:00:06,100 --> 00:00:08,950
-Take a standard eight by five foot bathroom.
+00:00:04,894 --> 00:00:05,800
+It's the layout.
 
 4
-00:00:09,100 --> 00:00:11,950
-One central trap. Water runs across the whole floor.
+00:00:06,080 --> 00:00:08,880
+Start with a standard 8 × 5 ft bathroom.
 
 5
-00:00:12,100 --> 00:00:14,950
-The fix: shower at the far end. That's your wet zone.
+00:00:09,080 --> 00:00:11,850
+One trap in the middle means water crosses the whole floor.
 
 6
-00:00:15,100 --> 00:00:17,950
-A glass screen keeps the spray inside it.
+00:00:12,080 --> 00:00:13,205
+The rule is simple.
 
 7
-00:00:18,100 --> 00:00:20,950
-Shower: at least seventy-six centimetres each way.
+00:00:13,205 --> 00:00:14,981
+Put the shower at the far end,
 
 8
-00:00:21,100 --> 00:00:23,950
-Then slope the wet zone to its own drain.
+00:00:14,981 --> 00:00:17,230
+and a glass screen keeps the spray in.
 
 9
-00:00:24,100 --> 00:00:26,950
-Waterproof shower walls to one point eight metres.
+00:00:18,080 --> 00:00:21,349
+Make the shower at least 76 cm each way,
 
 10
-00:00:27,100 --> 00:00:29,950
-Every other wall: at least fifteen centimetres up.
+00:00:21,349 --> 00:00:23,040
+and slope it to its own drain.
 
 11
-00:00:30,100 --> 00:00:32,950
-Dry zone: sixty-one centimetres clear in front.
+00:00:24,080 --> 00:00:27,127
+Waterproof the shower walls up to 1.8 m,
 
 12
-00:00:33,100 --> 00:00:35,950
-And the door opens into the dry side.
+00:00:27,127 --> 00:00:29,800
+and every other wall at least 15 cm.
 
 13
-00:00:36,100 --> 00:00:38,950
-So, layout A or B? Tell me in the comments.
+00:00:30,080 --> 00:00:31,002
+In the dry zone,
 
 14
-00:00:39,100 --> 00:00:41,950
-Here is the whole checklist on one screen.
+00:00:31,002 --> 00:00:33,424
+keep 61 cm clear in front,
 
 15
-00:00:42,100 --> 00:00:44,950
-Save this before you tile. Follow Ghar Labs.
+00:00:33,424 --> 00:00:35,730
+and let the door open into the dry side.
+
+16
+00:00:36,080 --> 00:00:38,870
+Which one keeps you dry? One, or two?
+
+17
+00:00:39,080 --> 00:00:41,110
+Here's the whole checklist on one screen.
+
+18
+00:00:42,080 --> 00:00:44,743
+I'll be sharing more rules like this every week.
+
+19
+00:00:44,743 --> 00:00:46,130
+Follow CoreSpace.in
+
