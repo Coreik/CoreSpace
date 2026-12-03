@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CoreBath — Problems vs Package ad (9:16)</title>
+<style>
+  @font-face { font-family: "Poppins"; font-weight: 500; src: url(fonts/poppins-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Poppins"; font-weight: 600; src: url(fonts/poppins-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Poppins"; font-weight: 700; src: url(fonts/poppins-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Anton"; font-weight: 400; src: url(fonts/anton-latin-400-normal.woff2) format("woff2"); }
+
+  :root {
+    --ink: #171717; --accent: #38B6FF; --accentDeep: #1680c2;
+    --brown: #2b1f18; --muted: #6b5a4e; --brick: #a8442f;
+  }
+  html, body { margin: 0; background: #000; }
+  #scene {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    font-family: "Poppins", sans-serif; color: var(--ink);
+    background:
+      radial-gradient(1200px 900px at 70% 18%, #fbf7f1 0%, rgba(251,247,241,0) 70%),
+      linear-gradient(180deg, #efe7dc 0%, #ebe2d6 62%, #e6dccf 68%, #f1eae0 74%, #ece3d7 100%);
+  }
+  #light {
+    position: absolute; inset: -400px; pointer-events: none;
+    background: repeating-linear-gradient(115deg,
+      rgba(255,253,248,0) 0px, rgba(255,253,248,0) 120px, rgba(255,253,248,.55) 170px,
+      rgba(255,253,248,.55) 230px, rgba(255,253,248,0) 290px, rgba(255,253,248,0) 420px);
+    filter: blur(38px); opacity: .55; mix-blend-mode: screen;
+  }
+  #vignette { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(140% 90% at 50% 45%, rgba(0,0,0,0) 55%, rgba(70,45,25,.16) 100%); }
+  #floorShade { position: absolute; left: 0; right: 0; top: 1290px; height: 140px;
+    background: linear-gradient(180deg, rgba(120,90,60,0), rgba(120,90,60,.07) 55%, rgba(120,90,60,0)); }
+
+  #logo { position: absolute; top: 78px; right: 76px; font-weight: 700; font-size: 50px; letter-spacing: -1px; line-height: 1; }
+  #logo .b { color: var(--accent); }
+
+  .head { position: absolute; left: 0; right: 0; text-align: center; font-family: "Anton", sans-serif; color: var(--brown); letter-spacing: 1px; }
+  .head .line { display: block; white-space: nowrap; }
+  .head .ch { display: inline-block; }
+  #ask { top: 330px; font-size: 84px; line-height: 1.08; }
+  #ask .small { font-size: 52px; color: var(--muted); }
+  #headline { top: 300px; font-size: 116px; line-height: 1.04; }
+  #headline .blue { color: var(--accentDeep); }
+  #sub { position: absolute; top: 556px; left: 0; right: 0; text-align: center; font-weight: 500; font-size: 34px; color: var(--muted); }
+  #sub b { color: var(--ink); font-weight: 600; }
+
+  #shadow { position: absolute; left: 120px; width: 840px; top: 1452px; height: 40px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(90,60,35,.28), rgba(90,60,35,0)); filter: blur(6px); }
+  #ball { position: absolute; left: 492px; top: 1372px; width: 96px; height: 96px; border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #f3c89a 0%, #c98d57 28%, #9a6234 62%, #6e4120 100%);
+    box-shadow: inset -6px -10px 18px rgba(60,30,10,.35); }
+  #beam { position: absolute; left: 540px; top: 1350px; width: 0; height: 0; }
+  #plank { position: absolute; left: -495px; top: 0; width: 990px; height: 24px; border-radius: 5px;
+    background:
+      repeating-linear-gradient(90deg, rgba(120,70,30,0) 0 70px, rgba(120,70,30,.10) 70px 72px, rgba(120,70,30,0) 72px 160px),
+      linear-gradient(180deg, #e6b585 0%, #c88c58 45%, #a96d3d 100%);
+    box-shadow: 0 8px 14px rgba(80,50,25,.22); }
+
+  /* problem / solution tiles */
+  .tile { position: absolute; width: 410px; height: 100px; transform-origin: 50% 50%; }
+  .face {
+    position: absolute; inset: 0; border-radius: 24px; display: flex; align-items: center; gap: 18px;
+    padding: 0 22px; box-sizing: border-box;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.8), inset 0 -5px 0 rgba(120,90,60,.07),
+                0 3px 2px rgba(80,55,35,.14), 0 10px 18px rgba(80,55,35,.13);
+  }
+  .face.p { background: linear-gradient(180deg, #ece3d8 0%, #ddd2c5 100%); }
+  .face.s { background: linear-gradient(180deg, #fbf9f6 0%, #f0ebe4 100%); }
+  .face .crack { position: absolute; right: 18px; top: 10px; width: 80px; height: 80px; opacity: .35; }
+  .face .crack path { fill: none; stroke: #7d6656; stroke-width: 1.6; stroke-linecap: round; }
+  .ico { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+    box-shadow: inset 0 -3px 5px rgba(0,0,0,.22), 0 2px 3px rgba(60,40,25,.2); }
+  .p .ico { background: radial-gradient(circle at 35% 30%, #c8604a 0%, #8f3424 75%); }
+  .s .ico { background: radial-gradient(circle at 35% 30%, #6cc9ff 0%, #1680c2 75%); }
+  .ico svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .v { font-weight: 700; font-size: 33px; line-height: 1; letter-spacing: -.5px; color: #231a14; white-space: nowrap; }
+  .p .v { color: #3a2219; }
+  .l { font-weight: 500; font-size: 21px; line-height: 1.15; margin-top: 5px; color: var(--muted); white-space: nowrap; }
+  .p .l { color: #8a4a3a; }
+  .s .tick { flex: none; margin-left: auto; width: 34px; height: 34px; }
+  .s .v { font-size: 31px; }
+  .s .tick path { fill: none; stroke: var(--accentDeep); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+  .spark { position: absolute; width: 60px; height: 60px; }
+  .spark i { position: absolute; display: block; width: 4px; border-radius: 2px; background: #8f3424; transform-origin: 50% 100%; }
+
+  /* the package box */
+  #box { position: absolute; left: 62px; width: 432px; height: 640px; transform-origin: 40% 100%; }
+  #box .front { position: absolute; left: 0; top: 40px; width: 382px; height: 600px; border-radius: 6px 0 0 6px; overflow: hidden;
+    background: linear-gradient(180deg, #fdfcfa 0%, #f6f2ec 100%);
+    box-shadow: inset 0 2px 0 #fff, 0 22px 40px rgba(60,40,25,.22); }
+  #box .side { position: absolute; inset: 0; clip-path: polygon(382px 40px, 432px 0px, 432px 600px, 382px 640px);
+    background: linear-gradient(90deg, #d9d2c8 0%, #c9c0b4 100%); }
+  #box .sideText { position: absolute; left: 382px; top: 40px; width: 50px; height: 600px; transform-origin: 0 0; transform: skewY(-38.66deg);
+    display: flex; align-items: center; justify-content: center; }
+  #box .sideText span { writing-mode: vertical-rl; font-weight: 700; font-size: 17px; letter-spacing: 3px; color: #6b5a4e; white-space: nowrap; }
+  #box .sideText span b { color: var(--accentDeep); }
+  #box .topf { position: absolute; inset: 0; clip-path: polygon(0px 40px, 50px 0px, 432px 0px, 382px 40px);
+    background: linear-gradient(90deg, #f3efe9 0%, #e7e0d6 100%); }
+  #box .stripe { position: absolute; left: 0; top: 40px; width: 382px; height: 10px; background: var(--accent); }
+  #box .in { position: absolute; left: 0; top: 50px; width: 382px; height: 590px; }
+  #box .hdr { padding: 18px 22px 0; display: flex; justify-content: space-between; align-items: center; }
+  #box .hdr .lg { font-weight: 700; font-size: 26px; letter-spacing: -.4px; }
+  #box .hdr .lg .b { color: var(--accent); }
+  #box .hdr .tag { font-weight: 600; font-size: 12px; letter-spacing: 1.6px; color: #8a7b70; }
+  #box .kick { padding: 12px 22px 0; font-weight: 700; font-size: 13.5px; letter-spacing: 2.1px; color: var(--accentDeep); }
+  #box h2 { margin: 2px 22px 0; font-weight: 700; font-size: 42px; line-height: 1.02; letter-spacing: -1px; }
+  #box .win { margin: 14px 22px 0; height: 232px; border-radius: 10px; background: url(assets/signature.jpg) center 42% / cover;
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,.7); }
+  #box .incl { margin: 16px 22px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 6px; }
+  #box .incl div { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; line-height: 1.1; color: #3a2e26; }
+  #box .incl svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--accentDeep); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #box .band { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; padding: 14px 22px; box-sizing: border-box;
+    background: linear-gradient(180deg, #2a2019 0%, #171210 100%); color: #fff; }
+  #box .price { font-weight: 700; font-size: 38px; line-height: 1; letter-spacing: -.5px; }
+  #box .price small { font-weight: 500; font-size: 19px; color: #cdbfb2; margin-left: 8px; letter-spacing: 0; }
+  #box .meta { margin-top: 10px; font-weight: 500; font-size: 16px; color: #cdbfb2; }
+  #box .meta b { color: var(--accent); font-weight: 600; }
+  #box .seal { position: absolute; left: 300px; top: -14px; width: 116px; height: 116px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #5cc4ff, #1680c2); color: #fff; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(12deg);
+    box-shadow: 0 6px 12px rgba(20,80,130,.3), inset 0 0 0 4px rgba(255,255,255,.35); }
+  #box .seal b { font-family: "Anton"; font-weight: 400; font-size: 34px; line-height: 1; }
+  #box .seal span { font-weight: 700; font-size: 9.5px; letter-spacing: 1px; line-height: 1.2; }
+
+  #cta { position: absolute; top: 1560px; left: 0; right: 0; text-align: center; }
+  #cta .pill { display: inline-block; background: var(--ink); color: #fff; font-weight: 600; font-size: 38px;
+    padding: 24px 50px; border-radius: 999px; box-shadow: 0 12px 24px rgba(23,23,23,.22); }
+  #cta .url { margin-top: 22px; font-weight: 600; font-size: 32px; color: var(--brown); }
+  #cta .url span { color: var(--muted); font-weight: 500; }
+  #fine { position: absolute; bottom: 44px; left: 60px; right: 60px; text-align: center; font-weight: 500; font-size: 19px; color: #8f8074; line-height: 1.4; }
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="light"></div>
+  <div id="floorShade"></div>
+  <div id="logo">Core<span class="b">Bath</span></div>
+
+  <div id="ask" class="head">
+    <span class="line" data-text="RENOVATING YOUR BATHROOM?"></span>
+    <span class="line small" data-text="HERE'S WHAT USUALLY PILES UP."></span>
+  </div>
+  <div id="headline" class="head">
+    <span class="line" data-text="ONE PACKAGE."></span>
+    <span class="line blue" data-text="ZERO HEADACHES."></span>
+  </div>
+  <div id="sub"><b>Leak-proof.</b> Fixed price. Fixed date.</div>
+
+  <div id="shadow"></div>
+  <div id="ball"></div>
+  <div id="beam"><div id="plank"></div></div>
+
+  <div id="cta">
+    <div class="pill">Book a ₹999 site visit</div>
+    <div class="url">corebath.in <span>· Bengaluru</span></div>
+  </div>
+  <div id="fine">Core Signature price for a standard bathroom of about 40 sq ft.<br>*The 5-year warranty covers waterproofing only.</div>
+  <div id="vignette"></div>
+</div>
+
+<script>
+const I = {
+  leak:    '<path d="M12 3.2s6 6.4 6 10.8a6 6 0 0 1-12 0C6 9.6 12 3.2 12 3.2z"/><path d="M11 10l1.6 2.4-1.8 2 1.4 2.2"/>',
+  drop:    '<path d="M12 3.2s6 6.4 6 10.8a6 6 0 0 1-12 0C6 9.6 12 3.2 12 3.2z"/><path d="M9.2 14.4a2.9 2.9 0 0 0 2.8 2.6"/>',
+  bill:    '<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 11h6M9 14h3"/><path d="M18.5 6.5l2-2M20.5 4.5v2.4M20.5 4.5h-2.4"/>',
+  lock:    '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><path d="M12 14.5v2.4"/>',
+  cash:    '<rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6 10v5M18 10v5"/>',
+  steps:   '<path d="M4 19h4v-4h4v-4h4V7h4"/><path d="M4 19h16"/>',
+  clock:   '<circle cx="12" cy="12.5" r="8"/><path d="M12 8v4.8l3 2"/><path d="M5 4.5l-2 2M19 4.5l2 2"/>',
+  cal:     '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/>',
+  people:  '<circle cx="8" cy="8" r="2.6"/><circle cx="16.5" cy="8.5" r="2.2"/><path d="M3.5 19c.4-3.2 2.2-5 4.5-5s4.1 1.8 4.5 5"/><path d="M13.6 14.4c.9-.6 1.8-.9 2.9-.9 2 0 3.6 1.6 4 4.5"/><path d="M12 3.5l.8-1.5M15 4l1.2-1.2M9.2 3.6L8.5 2"/>',
+  crew:    '<path d="M5.5 13a6.5 6.5 0 0 1 13 0"/><path d="M4 13h16v2H4z"/><path d="M12 6.5V4.5M9.5 7.2l-.8-1.6M14.5 7.2l.8-1.6"/><path d="M8 15v3.5a4 4 0 0 0 8 0V15"/>',
+  noshield:'<path d="M12 3l7 2.8v5.4c0 4.8-3.3 8.3-7 9.8-3.7-1.5-7-5-7-9.8V5.8L12 3z"/><path d="M9 9.5l6 6M15 9.5l-6 6"/>',
+  shield:  '<path d="M12 3l7 2.8v5.4c0 4.8-3.3 8.3-7 9.8-3.7-1.5-7-5-7-9.8V5.8L12 3z"/><path d="M8.7 12.1l2.3 2.3 4.4-4.6"/>',
+  flood:   '<path d="M3 10c2 0 2.2-1.6 4.5-1.6S9.7 10 12 10s2.2-1.6 4.5-1.6S19 10 21 10"/><path d="M3 15c2 0 2.2-1.6 4.5-1.6S9.7 15 12 15s2.2-1.6 4.5-1.6S19 15 21 15"/>',
+};
+// bottom -> top. Problems from Google demand + Indian renovation sources; solutions are CoreBath's own published promises.
+const TILES = [
+  { p: ["Leaks & seepage", "into the flat below", "leak"],   s: ["Waterproofed", "2 coats + flood test", "drop"],   x: -268, r:  0.0 },
+  { p: ["Hidden costs",    "the bill keeps growing", "bill"], s: ["Fixed price",           "locked before work", "lock"], x: -258, r: -0.7 },
+  { p: ["Huge advance",    "then the work stalls", "cash"],   s: ["Pay in stages",         "20 · 40 · 30 · 10 %", "steps"],      x: -274, r:  0.6 },
+  { p: ["Endless delays",  "weeks become months", "clock"],   s: ["21 days",       "fixed handover date", "cal"],            x: -256, r: -0.5 },
+  { p: ["5 vendors",       "to chase every day", "people"],   s: ["One crew",              "strip to handover", "crew"],         x: -270, r:  0.7 },
+  { p: ["No warranty",     "when it leaks again", "noshield"],s: ["5-yr warranty*",      "on waterproofing", "shield"],        x: -262, r: -0.4 },
+];
+const TILE_H = 100, GAP = 4;
+const TILE_LAND = [0.55, 1.0, 1.43, 1.85, 2.26, 2.66];
+const BOX_LAND = 3.55;
+const FALL = 0.36, DROP_H = 300, BOX_DROP_H = 560;
+const FLIP0 = 4.55, FLIP_STEP = 0.17, FLIP_DUR = 0.32;
+window.TIMINGS = { TILE_LAND, BOX_LAND, FLIP0, FLIP_STEP, n: TILES.length };
+
+const crack = '<svg class="crack" viewBox="0 0 80 80"><path d="M78 6L58 22l6 10-14 12 4 9-12 10"/><path d="M58 22l-12-4"/><path d="M50 44l-10 2"/></svg>';
+const tick = '<svg class="tick" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>';
+const face = (cls, [v, l, i], extra) =>
+  `<div class="face ${cls}"><div class="ico"><svg viewBox="0 0 24 24">${I[i]}</svg></div><div><div class="v">${v}</div><div class="l">${l}</div></div>${extra}</div>`;
+
+const beam = document.getElementById('beam');
+const tiles = TILES.map(t => {
+  const el = document.createElement('div');
+  el.className = 'tile';
+  el.innerHTML = face('p', t.p, crack) + face('s', t.s, tick);
+  el.style.left = (t.x - 205) + 'px';
+  beam.appendChild(el);
+  return { el, p: el.querySelector('.p'), s: el.querySelector('.s') };
+});
+
+const box = document.createElement('div');
+box.id = 'box';
+const mini = (i, t) => `<div><svg viewBox="0 0 24 24">${I[i]}</svg>${t}</div>`;
+box.innerHTML = `
+  <div class="side"></div>
+  <div class="sideText"><span>LEAK-PROOF · <b>FIXED PRICE</b> · FIXED DATE</span></div>
+  <div class="topf"></div>
+  <div class="front"></div>
+  <div class="stripe"></div>
+  <div class="in">
+    <div class="hdr"><span class="lg">Core<span class="b">Bath</span></span></div>
+    <div class="kick">THE COMPLETE BATHROOM PACKAGE</div>
+    <h2>Core Signature</h2>
+    <div class="win"></div>
+    <div class="incl">
+      ${mini('drop', '2-coat<br>waterproofing')}${mini('flood', 'Flood<br>tested')}${mini('shield', '5-yr<br>warranty*')}
+      ${mini('cal', '21-day<br>handover')}${mini('lock', 'Fixed<br>price')}${mini('crew', 'One<br>crew')}
+    </div>
+    <div class="band">
+      <div class="price">₹2,20,000<small>fixed</small></div>
+      <div class="meta">~40 sq ft · <b>Jaquar fixtures</b> · 21 days</div>
+    </div>
+  </div>
+  <div class="seal"><b>5 YR</b><span>WATERPROOFING<br>WARRANTY*</span></div>`;
+beam.appendChild(box);
+
+const spark = document.createElement('div');
+spark.className = 'spark';
+spark.innerHTML = [[-38, 18], [-12, 26], [14, 18]].map(([a, h], i) =>
+  `<i style="left:${18 + i*12}px; bottom:0; height:${h}px; transform: rotate(${a}deg)"></i>`).join('');
+beam.appendChild(spark);
+
+const splitChars = sel => {
+  document.querySelectorAll(sel + ' .line').forEach(line => {
+    line.innerHTML = [...line.dataset.text].map(c => `<span class="ch">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+  });
+  return [...document.querySelectorAll(sel + ' .ch')];
+};
+const askChars = splitChars('#ask');
+const headChars = splitChars('#headline');
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const easeOutCubic = p => 1 - Math.pow(1 - p, 3);
+const easeOutBack = p => { const c = 1.6; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+function spring(tau, w = 13, z = 0.32) {
+  if (tau <= 0) return 0;
+  const q = Math.sqrt(1 - z * z), wd = w * q;
+  return 1 - Math.exp(-z * w * tau) * (Math.cos(wd * tau) + (z / q) * Math.sin(wd * tau));
+}
+const TILT = -0.8;
+function beamAngle(t) {
+  let a = 0;
+  TILE_LAND.forEach(T => { a += TILT * spring(t - T, 15, 0.38); });
+  return a + (-TILT * TILES.length) * spring(t - BOX_LAND, 9, 0.28);
+}
+function dropY(t, landT, h, bounce) {
+  const s = landT - FALL;
+  if (t < s) return null;
+  if (t < landT) { const p = (t - s) / FALL; return -h * (1 - p * p); }
+  const q = (t - landT) / 0.22;
+  return q < 1 ? -bounce * Math.sin(Math.PI * q) * (1 - q) : 0;
+}
+function squash(t, landT, amt) {
+  const q = (t - landT) / 0.16;
+  return (q < 0 || q > 1) ? 1 : 1 - amt * Math.sin(Math.PI * q);
+}
+function revealChars(chars, t, t0, step = 0.028, dur = 0.42) {
+  chars.forEach((c, i) => {
+    const p = clamp((t - t0 - i * step) / dur), e = easeOutCubic(p);
+    c.style.opacity = e.toFixed(3);
+    c.style.transform = `translateY(${((1 - e) * 46).toFixed(2)}px)`;
+    c.style.filter = p < 1 ? `blur(${((1 - e) * 6).toFixed(2)}px)` : 'none';
+  });
+}
+function hideChars(chars, t, t0, step = 0.012, dur = 0.28) {
+  chars.forEach((c, i) => {
+    const p = clamp((t - t0 - i * step) / dur), e = p * p;
+    if (p <= 0) return;
+    c.style.opacity = (1 - e).toFixed(3);
+    c.style.transform = `translateY(${(-e * 40).toFixed(2)}px)`;
+    c.style.filter = `blur(${(e * 6).toFixed(2)}px)`;
+  });
+}
+
+window.setTime = function (t) {
+  beam.style.transform = `rotate(${beamAngle(t).toFixed(4)}deg)`;
+
+  tiles.forEach((T, k) => {
+    const y = dropY(t, TILE_LAND[k], DROP_H, 10);
+    if (y === null) { T.el.style.opacity = 0; return; }
+    T.el.style.opacity = clamp((t - (TILE_LAND[k] - FALL)) / 0.14);
+    T.el.style.top = (-(k + 1) * (TILE_H + GAP) + GAP + y) + 'px';
+    const sq = squash(t, TILE_LAND[k], 0.05);
+    // flip problem -> solution
+    const fp = clamp((t - (FLIP0 + k * FLIP_STEP)) / FLIP_DUR);
+    const flipY = Math.abs(Math.cos(Math.PI * fp));
+    const pop = fp >= 1 ? 1 + 0.05 * Math.sin(Math.PI * clamp((t - (FLIP0 + k * FLIP_STEP + FLIP_DUR)) / 0.2)) : 1;
+    T.p.style.visibility = fp < 0.5 ? 'visible' : 'hidden';
+    T.s.style.visibility = fp < 0.5 ? 'hidden' : 'visible';
+    T.el.style.transform = `rotate(${TILES[k].r * (1 - fp)}deg) scale(${((2 - sq) * pop).toFixed(4)}, ${(sq * Math.max(flipY, 0.02) * pop).toFixed(4)})`;
+  });
+
+  // impact marks on each landing
+  const last = [...TILE_LAND].reverse().find(T => t >= T);
+  if (last !== undefined && t - last < 0.42 && t < BOX_LAND) {
+    const k = TILE_LAND.indexOf(last), p = (t - last) / 0.42;
+    spark.style.opacity = (p < 0.25 ? p / 0.25 : 1 - (p - 0.25) / 0.75).toFixed(3);
+    spark.style.left = (TILES[k].x - 205 - 34) + 'px';
+    spark.style.top = (-(k + 1) * (TILE_H + GAP) + GAP - 50 - 6 * p) + 'px';
+  } else spark.style.opacity = 0;
+
+  const by = dropY(t, BOX_LAND, BOX_DROP_H, 18);
+  if (by === null) box.style.opacity = 0;
+  else {
+    box.style.opacity = clamp((t - (BOX_LAND - 0.24)) / 0.1);
+    box.style.top = (-640 + by) + 'px';
+    const sq = squash(t, BOX_LAND, 0.035);
+    box.style.transform = `scale(${(2 - sq).toFixed(4)}, ${sq.toFixed(4)})`;
+  }
+
+  // intro question, then the answer
+  revealChars(askChars, t, 0.05, 0.018, 0.4);
+  hideChars(askChars, t, 2.95);
+  revealChars(headChars, t, 3.75, 0.035, 0.45);
+
+  const sp = easeOutCubic(clamp((t - 5.75) / 0.5));
+  const sub = document.getElementById('sub');
+  sub.style.opacity = sp; sub.style.transform = `translateY(${(1 - sp) * 20}px)`;
+
+  const cp = clamp((t - 6.2) / 0.55), ce = easeOutCubic(cp);
+  const cta = document.getElementById('cta');
+  cta.style.opacity = ce;
+  cta.style.transform = `translateY(${(1 - ce) * 30}px) scale(${(0.92 + 0.08 * easeOutBack(cp)).toFixed(4)})`;
+  document.getElementById('fine').style.opacity = clamp((t - 6.6) / 0.5) * 0.95;
+  document.getElementById('light').style.transform = `translateX(${(t * 6).toFixed(2)}px)`;
+};
+
+window.DURATION = 10.0;
+window.setTime(0);
+if (!navigator.webdriver) {
+  const t0 = performance.now();
+  (function loop(now) { window.setTime(((now - t0) / 1000) % (window.DURATION + 0.6)); requestAnimationFrame(loop); })(t0);
+}
+</script>
+</body>
+</html>
