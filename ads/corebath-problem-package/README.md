@@ -1,7 +1,7 @@
 # CoreBath: "Problems vs Package" ad (9:16, 10s)
 
 **Story:** "Renovating your bathroom? Here's what usually piles up." Six problem tiles drop onto a
-seesaw and tip it. The **Core Signature package** box lands on the other side and levels it.
+seesaw and tip it. The **CoreBath "Complete Bathroom Package"** box lands on the other side and levels it. The box is a matte cream carton with a serif title, an arch window showing the bathroom, a terracotta band with the package contents, and a blue 5-year warranty seal. It shows no price.
 "One package. Zero headaches." Then every problem tile flips over to show CoreBath's answer to it.
 It ends on the CTA "Book a ₹999 site visit · corebath.in".
 
