@@ -49,6 +49,19 @@
   .cta .dot{width:120px;height:120px;border-radius:50%;background:var(--aqua);margin-bottom:70px;box-shadow:0 0 120px 10px rgba(116,205,195,.35)}
   .btn{margin-top:80px;background:var(--aqua);color:#0B2F2B;font-size:36px;font-weight:600;padding:30px 64px;border-radius:999px;letter-spacing:-.01em}
   .link{margin-top:34px;font-size:30px;color:var(--aqua)}
+
+  /* ===== 9:16 story variant (index.html?story) — keeps content inside IG safe zone ===== */
+  .story .slide{height:1920px;padding:300px 96px 340px;justify-content:center}
+  .story .brand{top:250px}
+  .story .page{bottom:300px}
+  .story .cover{padding-top:300px}
+  .story .swatch{width:520px;height:520px;margin-top:110px}
+  .story .list{margin-top:100px}
+  .story .row{padding:46px 0}
+  .story .concept{padding:330px 70px 340px}
+  .story .photo{height:980px}
+  .story .cta .dot{width:150px;height:150px;margin-bottom:90px}
+  .story .btn{margin-top:100px}
 </style>
 </head>
 <body>
@@ -140,5 +153,9 @@
   <div class="page">8 / 8</div>
 </section>
 
+<script>
+if(location.search.includes('story')){document.body.classList.add('story');
+document.querySelectorAll('.cover .page').forEach(e=>e.textContent='Tap →');}
+</script>
 </body>
 </html>
