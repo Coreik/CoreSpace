@@ -2,7 +2,7 @@ import subprocess, sys, math, wave, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 S = '/tmp/claude-0/s/117101910446/scratchpad'
-OUT = '/tmp/claude-0/s/117101910446/scratchpad/v2'
+OUT = '/tmp/claude-0/s/117101910446/scratchpad/v3'
 U = '/root/.claude/uploads/b616327b-2067-5b17-9dd0-0cc2e74c0d07'
 W, H, FPS = 1080, 1920, 30
 IMG_H = 1920
