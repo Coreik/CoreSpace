@@ -1,0 +1,204 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Aqua Splash Reel</title>
+<style>
+:root{--bg:#FBFBFD;--ink:#1D1D1F;--mute:#6E6E73;--line:#E3E3E8;--teal:#2A9D8C;--aqua:#7ACFC4;--aqua2:#62C2B6;--chip:#E5F5F2;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:Inter,'Inter Display',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+body.dark{--bg:#1D1D1F;--ink:#F5F5F7;--mute:#A1A1A6;--line:#3A3A3C}
+#stage{position:absolute;inset:0;background:var(--bg)}
+/* fixed chrome */
+#hdr{position:absolute;top:244px;left:0;right:0;text-align:center;font-size:24px;font-weight:600;color:var(--ink);z-index:5}
+#hdr span{font-weight:400;color:var(--mute)}
+#ftr{position:absolute;top:1590px;left:0;right:0;text-align:center;z-index:5}
+#prog{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
+#prog i{display:block;width:34px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+#prog i b{position:absolute;inset:0;background:var(--aqua2);transform-origin:left;transform:scaleX(0)}
+#cnt{font-size:20px;color:var(--mute)}
+/* clipped content area: nothing leaves the frame */
+#content{position:absolute;left:0;right:0;top:300px;height:1270px;overflow:hidden}
+.scene{position:absolute;inset:0;display:none}
+.scene.on{display:block}
+.c{text-align:center}
+.eb{font-size:30px;font-weight:600;color:var(--teal);letter-spacing:-.2px}
+.h1{font-family:'Inter Display',Inter;font-weight:700;letter-spacing:-.045em;line-height:1.02}
+.sub{font-size:34px;color:var(--mute);line-height:1.4}
+.abs{position:absolute;left:0;right:0}
+/* animations */
+@keyframes rise{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.04);opacity:1}100%{transform:scale(1)}}
+@keyframes breathe{from{transform:scale(1)}to{transform:scale(1.04)}}
+@keyframes kb{from{transform:scale(1.0)}to{transform:scale(1.07)}}
+@keyframes kbd{from{transform:scale(1.55) translate(var(--tx,0),var(--ty,0))}to{transform:scale(1.65) translate(var(--tx,0),var(--ty,0))}}
+@keyframes wipe{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes slideL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes mark{from{left:var(--a)}to{left:var(--b)}}
+.r{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+.f{animation:fade .6s ease both;animation-delay:var(--d,0s)}
+.p{animation:pop .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+.sl{animation:slideL .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+.rule{height:2px;background:var(--line);transform-origin:left;animation:wipe .6s ease both;animation-delay:var(--d,0s)}
+/* swatch */
+.sw{border-radius:50%;background:radial-gradient(circle at 35% 30%,#97DED4 0%,var(--aqua) 45%,var(--aqua2) 100%);box-shadow:0 40px 80px -30px rgba(80,180,165,.55)}
+.halo{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(122,207,196,.18),rgba(122,207,196,0) 70%)}
+.chip{display:inline-block;padding:14px 26px;border-radius:30px;background:var(--chip);color:var(--teal);font-size:28px;font-weight:500;margin:0 6px}
+/* lists */
+.row{display:flex;align-items:flex-start;gap:0;padding:44px 0}
+.num{width:86px;font-size:34px;font-weight:500;color:var(--teal);padding-top:4px}
+.rt{font-size:40px;font-weight:600;letter-spacing:-.02em}
+.rd{font-size:30px;color:var(--mute);margin-top:10px;line-height:1.4}
+/* photos */
+.ph{position:absolute;overflow:hidden;border-radius:40px;background:#eee}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 50%}
+.kb img{animation:kb 3s linear both}
+.kbd img{animation:kbd 3s linear both}
+.price{font-size:52px;font-weight:700;letter-spacing:-.03em}
+.price span{font-size:32px;font-weight:400;color:var(--mute);letter-spacing:0}
+.chk{display:flex;align-items:flex-start;gap:24px;padding:26px 0;font-size:31px;line-height:1.35;border-top:2px solid var(--line)}
+.chk:last-child{border-bottom:2px solid var(--line)}
+.chk svg{flex:none;margin-top:6px}
+.chk b{font-weight:600}.chk em{font-style:normal;color:var(--mute)}
+/* looks list */
+.look{display:flex;align-items:center;padding:30px 0;border-top:2px solid var(--line)}
+.look:last-child{border-bottom:2px solid var(--line)}
+.look .th{width:132px;height:132px;border-radius:26px;overflow:hidden;flex:none}
+.look .th img{width:100%;height:100%;object-fit:cover}
+.look .nm{flex:1;padding-left:30px}
+.look .nm div:first-child{font-size:38px;font-weight:600;letter-spacing:-.02em}
+.look .nm div:last-child{font-size:30px;color:var(--mute);margin-top:6px}
+.bars{display:flex;gap:6px;justify-content:flex-end}
+.bars i{display:block;width:30px;height:9px;border-radius:5px;background:#E2E2E6;position:relative;overflow:hidden}
+.bars i b{position:absolute;inset:0;background:var(--aqua);transform-origin:left;animation:fill .3s ease both;animation-delay:var(--d,0s)}
+.lv{font-size:22px;color:var(--mute);margin-top:12px;text-align:right}
+.map{display:flex;justify-content:space-between;align-items:center;padding:42px 0;border-top:2px solid var(--line);font-size:38px;font-weight:600;letter-spacing:-.02em}
+.map:last-child{border-bottom:2px solid var(--line)}
+.map span{color:var(--teal);font-weight:600;font-size:34px}
+/* mistakes visuals */
+.kel{position:relative;height:40px;border-radius:20px;background:linear-gradient(90deg,#FFB35C,#FFE3B8 30%,#FFFFFF 55%,#D6E8FF 80%,#A9CBFF)}
+.tick{position:absolute;top:-14px;width:4px;height:68px;border-radius:2px}
+.tl{position:absolute;top:72px;font-size:26px;font-weight:600;transform:translateX(-50%);white-space:nowrap}
+.btn{display:inline-block;padding:34px 66px;border-radius:60px;background:var(--aqua);color:#10302C;font-size:42px;font-weight:600;letter-spacing:-.01em}
+.ph.f{animation:fade .12s ease both}
+</style></head><body>
+<div id="stage"></div>
+<div id="hdr">CoreBath.in <span>· Bathroom Specialists</span></div>
+<div id="content"></div>
+<div id="ftr"><div id="prog"></div><div id="cnt"></div></div>
+<script>
+const CHK=`<svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#2A9D8C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ARW=`<svg width="30" height="30" viewBox="0 0 24 24" style="vertical-align:-4px;margin-left:8px"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const d=s=>`data-d="${s}"`;
+function photoHero(img,no,name,title,price){return `
+ <div class="ph kb f" style="left:70px;right:70px;top:0;height:760px"><img src="img/${img}.jpg"></div>
+ <div class="abs c" style="top:810px"><div class="eb r" ${d(.35)}>${no} · ${name}</div>
+ <div class="h1 r" ${d(.5)} style="font-size:100px;margin-top:18px">${title}</div>
+ <div class="price r" ${d(.8)} style="margin-top:26px">From ${price} <span>complete bathroom, all-inclusive</span></div></div>`}
+function photoSpecs(img,name,items,tx,ty){return `
+ <div class="ph kbd f" style="left:70px;right:70px;top:0;height:480px;--tx:${tx};--ty:${ty}"><img src="img/${img}.jpg"></div>
+ <div class="abs c" style="top:530px"><div class="eb r" ${d(.1)}>${name} · get it right</div></div>
+ <div class="abs" style="top:620px;left:110px;right:110px">${items.map((it,k)=>`<div class="chk sl" ${d(.35+k*.45)}>${CHK}<div><b>${it[0]}</b> <em>${it[1]}</em></div></div>`).join('')}</div>`}
+const LOOKS=[['accent','The Accent','₹3.2L',1,'Easy to change'],['ceiling','The Glowing Ceiling','₹3.7L',2,'Panels swap out'],['feature','The Feature Wall','₹3.25L',3,'Re-tile one wall'],['ocean','The Ocean Floor','₹3.2L',4,'Forever look']];
+// [slide number, dark, html]
+const S=[
+[1,0,`<div class="halo f" style="left:190px;top:390px;width:700px;height:700px"></div>
+ <div class="abs c" style="top:120px"><div class="eb r" ${d(.1)} style="font-size:34px">Pantone Colour of the Year 2027</div>
+ <div class="h1 r" ${d(.35)} style="font-size:150px;margin-top:20px">Aqua Splash.</div></div>
+ <div class="sw p" ${d(.9)} style="position:absolute;left:300px;top:500px;width:480px;height:480px"></div>
+ <div class="abs c f" ${d(1.8)} style="top:1030px;font-size:26px;letter-spacing:.2em;color:var(--mute);font-weight:500">PANTONE 14-4812</div>`],
+[1,0,`<div class="abs c" style="top:90px"><div class="sub r" ${d(.1)} style="font-size:40px;color:var(--ink);font-weight:500">How to bring it into your bathroom</div>
+ <div class="sub r" ${d(.45)} style="font-size:40px">— and get it right.</div></div>
+ <div class="sw" style="position:absolute;left:265px;top:340px;width:550px;height:550px;animation:breathe 3s ease-in-out both"></div>
+ <div class="abs c" style="top:990px"><span class="chip r" ${d(1.0)}>4 looks</span><span class="chip r" ${d(1.25)}>Real costs</span><span class="chip r" ${d(1.5)}>Specs that last</span></div>`],
+[2,0,`<div class="abs c" style="top:250px"><div class="eb r" ${d(.1)}>Why it'll be everywhere</div>
+ <div class="h1 r" ${d(.3)} style="font-size:118px;margin-top:26px">One colour.</div>
+ <div class="h1 r" ${d(.7)} style="font-size:118px">Every industry.</div>
+ <div class="sub r" ${d(1.2)} style="margin-top:44px">Pantone named Aqua Splash<br>on 1 December 2026.</div></div>`],
+[2,0,`<div class="abs c" style="top:120px"><div class="h1 r" ${d(.05)} style="font-size:64px">Here's how a colour travels.</div></div>
+ <div class="abs" style="top:300px;left:120px;right:120px">
+ ${[['01','Fashion &amp; beauty','First to adopt — runways, shelves, packaging.'],['02','Product &amp; brand','Finishes, campaigns and colourways follow.'],['03','Your home','Tiles, fittings and furniture — and they stay for years.']].map((r,k)=>`<div class="rule" ${d(.2+k*.6)}></div><div class="row sl" ${d(.3+k*.6)}><div class="num">${r[0]}</div><div style="flex:1"><div class="rt" style="${k==2?'color:var(--teal)':''}">${r[1]}</div><div class="rd">${r[2]}</div></div></div>`).join('')}<div class="rule" ${d(1.6)}></div></div>`],
+[3,0,`<div class="abs c" style="top:280px"><div class="eb r" ${d(.1)} style="font-size:34px">4 Core Luxe looks</div>
+ <div class="h1 r" ${d(.35)} style="font-size:124px;margin-top:26px">Pick your level</div>
+ <div class="h1 r" ${d(.7)} style="font-size:124px">of commitment.</div></div>
+ <div class="abs c" style="top:840px">${[0,1,2,3].map(k=>`<span class="sw p" ${d(1.2+k*.15)} style="display:inline-block;width:${44+k*22}px;height:${44+k*22}px;margin:0 14px;vertical-align:middle"></span>`).join('')}</div>`],
+[3,0,`<div class="abs" style="top:40px;left:96px;right:96px">${LOOKS.map((l,k)=>`<div class="look sl" ${d(.1+k*.35)}><div class="th"><img src="img/${l[0]}.jpg"></div><div class="nm"><div>${l[1]}</div><div>from ${l[2]}</div></div><div><div class="bars">${[0,1,2,3].map(j=>`<i>${j<l[3]?`<b ${d(.5+k*.35+j*.12)}></b>`:''}</i>`).join('')}</div><div class="lv">${l[4]}</div></div></div>`).join('')}</div>
+ <div class="abs c f" ${d(1.9)} style="top:880px;font-size:24px;color:var(--mute)">Complete Core Luxe bathroom · ~40 sq ft · all-inclusive · Bengaluru</div>
+ <div class="abs c f" ${d(2.1)} style="top:960px;font-size:30px;color:var(--teal);font-weight:600">Less commitment ←→ more commitment</div>`],
+[4,0,photoHero('feature','01','The Feature Wall','Aqua where it counts.','₹3.25L')],
+[4,0,photoSpecs('feature','The Feature Wall',[['Glossy subway on walls only.','Never on the floor.'],['Epoxy grout.','Cement grout stains in wet zones.'],['Borewell water?','Satin hides white scale better than gloss.']],'-4%','12%')],
+[5,0,photoHero('ceiling','02','The Glowing Ceiling','Look up.','₹3.7L')],
+[5,0,photoSpecs('ceiling','The Glowing Ceiling',[['Backlit resin alabaster.','The onyx glow, without the weight.'],['IP65 lights above the shower.','Not ordinary downlights.'],['Plan an access panel.','LED drivers need servicing.']],'0%','18%')],
+[6,0,photoHero('ocean','03','The Ocean Floor','Walk on water.','₹3.2L')],
+[6,0,photoSpecs('ocean','The Ocean Floor',[['Insist on R11.','Glossy "water" tiles are slippery when wet.'],['Check the data sheet.','One design can ship in R9 and R11.'],['The most permanent look.','Live with a sample first.']],'0%','-20%')],
+[7,0,photoHero('accent','04','The Accent','Just a splash.','₹3.2L')],
+[7,0,photoSpecs('accent','The Accent',[['BWP plywood core.','MDF swells in the monsoon.'],['Lacquered PU in Aqua Splash.','Seamless and wipe-clean.'],['Lit niches to match.','The colour, repeated quietly.']],'-12%','-10%')],
+[8,0,`<div class="abs c" style="top:300px"><div class="eb r" ${d(.1)} style="font-size:34px">Before you buy</div>
+ <div class="h1 r" ${d(.35)} style="font-size:130px;margin-top:26px">3 mistakes that</div>
+ <div class="h1 r" ${d(.7)} style="font-size:130px">ruin aqua.</div></div>`],
+[8,0,`<div class="abs" style="top:120px;left:120px;right:120px">
+ <div class="num r" ${d(.05)} style="font-size:64px;width:auto">01</div>
+ <div class="h1 r" ${d(.2)} style="font-size:84px;margin-top:12px">Cool-white bulbs</div>
+ <div class="rd r" ${d(.45)} style="font-size:36px;margin-top:22px">4000K+ turns aqua clinical.<br><b style="color:var(--ink)">Use 3000K with CRI 90+.</b></div>
+ <div class="f" ${d(.9)} style="margin-top:110px;position:relative">
+  <div class="kel"></div>
+  <div class="tick" style="left:15%;background:#2A9D8C"></div><div class="tl" style="left:15%;color:#2A9D8C">3000K ✓</div>
+  <div class="tick" style="left:42%;background:#D9534F"></div><div class="tl" style="left:42%;color:#D9534F">4000K+ ✕</div>
+  <div style="position:absolute;top:-58px;left:0;font-size:22px;color:var(--mute)">warm</div><div style="position:absolute;top:-58px;right:0;font-size:22px;color:var(--mute)">cool</div>
+ </div>
+ <div style="display:flex;gap:40px;margin-top:150px">
+  <div class="p" ${d(1.4)} style="flex:1;text-align:center"><div style="height:200px;border-radius:30px;background:#7ACFC4;box-shadow:inset 0 0 0 999px rgba(255,170,80,.10)"></div><div style="font-size:26px;margin-top:14px;color:#2A9D8C;font-weight:600">3000K · warm, rich</div></div>
+  <div class="p" ${d(1.7)} style="flex:1;text-align:center"><div style="height:200px;border-radius:30px;background:#7ACFC4;box-shadow:inset 0 0 0 999px rgba(170,205,255,.35)"></div><div style="font-size:26px;margin-top:14px;color:#D9534F;font-weight:600">4000K+ · clinical</div></div>
+ </div></div>`],
+[8,0,`<div class="abs" style="top:120px;left:120px;right:120px">
+ <div class="num r" ${d(.05)} style="font-size:64px;width:auto">02</div>
+ <div class="h1 r" ${d(.2)} style="font-size:84px;margin-top:12px">Mixed tile batches</div>
+ <div class="rd r" ${d(.45)} style="font-size:36px;margin-top:22px">Shade shifts between lots.<br><b style="color:var(--ink)">Buy it all at once, +10%, one batch number.</b></div>
+ <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:80px">
+ ${Array.from({length:24},(_,k)=>{const off=[8,9,14,15,20].includes(k);return `<div class="p" ${d(.8+k*.03)} style="height:110px;border-radius:10px;background:${off?'#5DB3A8':'#7ACFC4'}"></div>`}).join('')}</div>
+ <div class="f" ${d(1.9)} style="margin-top:28px;font-size:26px;color:#D9534F;font-weight:600;text-align:center">Different lot = a visible patch on your wall</div></div>`],
+[8,0,`<div class="abs" style="top:120px;left:120px;right:120px">
+ <div class="num r" ${d(.05)} style="font-size:64px;width:auto">03</div>
+ <div class="h1 r" ${d(.2)} style="font-size:84px;margin-top:12px">Choosing on a phone</div>
+ <div class="rd r" ${d(.45)} style="font-size:36px;margin-top:22px">Screens lie about colour.<br><b style="color:var(--ink)">See a real sample in your bathroom's light.</b></div>
+ <div style="display:flex;justify-content:center;align-items:flex-end;gap:90px;margin-top:90px">
+  <div class="p" ${d(.9)} style="text-align:center"><div style="width:220px;height:420px;border-radius:40px;border:10px solid #1D1D1F;padding:20px;background:#fff"><div style="height:100%;border-radius:14px;background:#3FD9C8"></div></div><div style="font-size:26px;margin-top:16px;color:#D9534F;font-weight:600">On screen ✕</div></div>
+  <div class="p" ${d(1.3)} style="text-align:center"><div style="width:280px;height:280px;border-radius:20px;background:#7ACFC4;box-shadow:0 20px 40px -20px rgba(0,0,0,.3)"></div><div style="font-size:26px;margin-top:16px;color:#2A9D8C;font-weight:600">Real sample ✓</div></div>
+ </div></div>`],
+[9,0,`<div class="abs c" style="top:330px"><div class="eb r" ${d(.1)} style="font-size:34px">Still deciding?</div>
+ <div class="h1 r" ${d(.35)} style="font-size:140px;margin-top:26px">Which look</div>
+ <div class="h1 r" ${d(.7)} style="font-size:140px">is yours?</div></div>`],
+[9,0,`<div class="abs" style="top:180px;left:120px;right:120px">${[['Renting, or testing the trend','Accent'],['Big impact on one wall','Feature Wall'],['A wow nobody else has','Ceiling'],['All in. Forever home.','Ocean Floor']].map((m,k)=>`<div class="map sl" ${d(.1+k*.4)}><div>${m[0]}</div><span>${m[1]}${ARW}</span></div>`).join('')}</div>`],
+[10,1,`<div class="halo f" style="left:330px;top:90px;width:420px;height:420px;background:radial-gradient(circle,rgba(122,207,196,.22),rgba(122,207,196,0) 70%)"></div>
+ <div class="p" ${d(.1)} style="position:absolute;left:465px;top:225px;width:150px;height:150px;border-radius:50%;background:#74CDC3"></div>
+ <div class="abs c" style="top:460px"><div class="h1 r" ${d(.5)} style="font-size:96px">Picked your look?</div>
+ <div class="h1 r" ${d(1.0)} style="font-size:96px">We'll build it in <span style="color:#74CDC3">21 days.</span></div></div>`],
+[10,1,`<div class="abs c" style="top:120px"><div class="h1 r" ${d(.05)} style="font-size:72px">We'll build it in 21 days.</div></div>
+ <div style="position:absolute;top:330px;left:0;right:0;display:flex;justify-content:center"><div>
+ ${['Fixed price, fixed date','Grohe fixtures, custom vanity','5-year waterproofing warranty'].map((t,k)=>`<div class="sl" ${d(.3+k*.3)} style="display:flex;gap:22px;align-items:center;font-size:38px;margin:22px 0">${CHK.replace('#2A9D8C','#74CDC3')}<span>${t}</span></div>`).join('')}</div></div>
+ <div class="abs c" style="top:700px"><span class="btn p" ${d(1.4)}>Book a site visit now</span>
+ <div class="r" ${d(1.8)} style="margin-top:40px;font-size:40px;color:#74CDC3">corebath.in</div></div>`],
+];
+
+// 30 s cut timed to the voice-over (voice placed at +0.15 s)
+const PICK=[0,1,2,4,6,8,10,12,14,15,16,17,18,20,21];
+const T=[0,2.5,4.3,6.5,8.0,10.0,11.7,13.7,15.5,17.8,18.8,19.8,20.9,21.9,23.9], END=30;
+S.splice(0,S.length,...PICK.map(i=>S[i]));
+const N=S.length;
+document.getElementById('content').innerHTML=S.map((s,i)=>`<div class="scene" id="s${i}">${s[2]}</div>`).join('');
+document.querySelectorAll('[data-d]').forEach(e=>e.style.setProperty('--d',e.dataset.d+'s'));
+document.getElementById('prog').innerHTML=Array.from({length:10},()=>'<i><b></b></i>').join('');
+const bars=[...document.querySelectorAll('#prog b')];
+const span={};S.forEach((s,i)=>{const a=T[i],b=i<N-1?T[i+1]:END;span[s[0]]=span[s[0]]?[span[s[0]][0],b]:[a,b];});
+window.N=N; window.DUR=END;
+window.seek=function(t){
+  let i=0; while(i<N-1&&t>=T[i+1]) i++;
+  const dur=(i<N-1?T[i+1]:END)-T[i], k=Math.max(1,3/dur), lt=(t-T[i])*1000*k, sc=S[i];
+  document.querySelectorAll('.scene').forEach((s,j)=>s.classList.toggle('on',j===i));
+  document.getElementById('s'+i).getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=lt;});
+  document.body.classList.toggle('dark',!!sc[1]);
+  const sl=sc[0];
+  document.getElementById('cnt').textContent=`${sl} / 10`;
+  bars.forEach((b,j)=>{const n=j+1;let v=0;if(n<sl)v=1;else if(n===sl&&span[n]){v=Math.min(1,(t-span[n][0])/(span[n][1]-span[n][0]));}b.style.transform=`scaleX(${v})`;});
+};
+seek(0);
+</script></body></html>
