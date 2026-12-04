@@ -1,20 +1,84 @@
-# Shower Trap Reel: voiceover script (Hinglish)
+# Shower Trap Reel: voiceover script
 
-Total length: about 32.8 s. Record one take over the timings below. I can drop it in and lower the music under it.
+**Length:** 33 seconds · **Language:** Hinglish · **Tone:** confident, like advising a friend
+**How to record:** play the reel on one device and record your voice on your phone while it plays, reading each line as its caption appears. Or record the whole thing in one go and line it up in CapCut or Instagram's editor.
 
-| Time | On screen | Say |
-|---|---|---|
-| 0.0 – 2.9 | You (your clip) + "Circular Shower Trap / KABHI MAT LAGANA" | *(your clip's own audio)* |
-| 2.9 – 5.1 | 01 · Marking a circle on the tile | "Round trap ke liye tile cutting bahut mushkil hoti hai." |
-| 5.1 – 7.4 | 02 · Tile cutting | "Tile wala har baar galat cutting hi karega." |
-| 7.4 – 9.6 | 03 · Rough drain opening | "Gaps aur chips, bathroom ka area hamesha ganda dikhega." |
-| 9.6 – 11.9 | 04 · Round drain installed | "Aur yeh dikkat saalon tak rahegi." |
-| 11.9 – 14.1 | 05 · Square drain | "Iski jagah square..." |
-| 14.1 – 16.4 | 06 · Linear drain | "...ya linear shower trap lagao." |
-| 16.4 – 18.6 | 07 · Parts of a linear drain | "Cutting seedhi, finish perfect." |
-| 18.6 – 20.9 | 08 · Linear drain in beige bathroom | "Aur dikhne mein bhi premium." |
-| 20.9 – 23.1 | 09 · Tile-insert cover | "Pro tip: tile inserter model bhi aata hai." |
-| 23.1 – 25.4 | 10 · Fitting the tile cover | "Cover pe wahi tile fit ho jaati hai." |
-| 25.4 – 27.6 | 11 · Water flowing into the linear drain | "Floor ke saath poora merge ho jaata hai." |
-| 27.6 – 29.9 | 12 · Finished walk-in shower | "Pata hi nahi chalega ki trap laga bhi hai ya nahi." |
-| 29.9 – 32.8 | End card | "Save karo apne agle bathroom renovation ke liye. Follow for more!" |
+---
+
+### HOOK (0:00 – 0:03): your clip
+> **"Bathroom bana rahe ho? Toh circular shower trap... kabhi mat lagana!"**
+
+*(Say it with energy and point at the floor. This line decides whether people keep watching.)*
+
+---
+
+### THE PROBLEM (0:03 – 0:12)
+
+**0:03 · Marking the tile**
+> "Kyunki round trap ke liye tile mein gol cutting karni padti hai, jo bahut mushkil hai."
+
+**0:05 · Tile cutting**
+> "Tile wala chahe kitna bhi expert ho, cutting galat hi hogi."
+
+**0:07 · Rough drain opening**
+> "Gaps rehte hain, edges toot jaate hain, aur area hamesha ganda dikhta hai."
+
+**0:10 · Round drain installed**
+> "Aur yeh dikkat saalon tak aapke bathroom mein rahegi."
+
+---
+
+### THE SOLUTION (0:12 – 0:21)
+
+**0:12 · Square drain**
+> "Iski jagah square..."
+
+**0:14 · Linear drain**
+> "...ya phir linear shower trap lagao."
+
+**0:16 · Parts of a linear drain**
+> "Isme cutting bilkul seedhi hoti hai, toh finish perfect aati hai."
+
+**0:19 · Linear drain in the bathroom**
+> "Aur dikhne mein bhi ekdum premium lagta hai."
+
+---
+
+### PRO TIP (0:21 – 0:28)
+
+**0:21 · Tile-insert cover**
+> "Aur ek pro tip: tile inserter wala model bhi aata hai."
+
+**0:23 · Fitting the tile**
+> "Isme cover ke upar wahi tile lag jaati hai jo aapke floor pe hai."
+
+**0:25 · Water flow**
+> "Toh trap floor ke saath poora merge ho jaata hai."
+
+---
+
+### PAYOFF (0:28 – 0:30)
+
+**0:28 · Final shower**
+> "Kisi ko pata hi nahi chalega ki yahan shower trap laga bhi hai!"
+
+---
+
+### CTA (0:30 – 0:33)
+
+**0:30 · End card**
+> "Isse save karo apne next bathroom renovation ke liye, aur aise tips ke liye follow karo!"
+
+---
+
+## Instagram caption (copy and paste)
+
+Circular shower trap lagane se pehle yeh zaroor dekho ❌
+
+Round trap = galat tile cutting + gaps + ganda look.
+Square ya linear trap = seedhi cutting + premium finish ✅
+Pro tip: tile-insert linear drain lagao, floor ke saath poora merge ho jaata hai.
+
+Save karo apne next bathroom renovation ke liye 🛁
+
+#bathroomdesign #showerdrain #lineardrain #bathroomrenovation #interiordesign #homerenovation #bathroomideas #tiles #interiortips #homedecor

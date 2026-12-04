@@ -2,9 +2,11 @@ import subprocess, sys, math, wave, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 S = '/tmp/claude-0/s/117101910446/scratchpad'
+OUT = '/tmp/claude-0/s/117101910446/scratchpad/v2'
 U = '/root/.claude/uploads/b616327b-2067-5b17-9dd0-0cc2e74c0d07'
 W, H, FPS = 1080, 1920, 30
-IMG_H = 1350
+IMG_H = 1920
+AR = W / IMG_H
 BG = (26, 23, 20); CREAM = (244, 238, 230); GOLD = (217, 179, 130); RED = (214, 48, 49)
 F = '/usr/share/fonts/opentype/inter/'
 def font(n, s): return ImageFont.truetype(F + n, s)
@@ -20,24 +22,24 @@ def sb(n): return Image.open(f'{S}/sb/frame_{n}.png').convert('RGB')
 
 def fit45(im, box, cx=0.5, cy=0.5):
     im = im.crop(box); w, h = im.size
-    if w / h > 0.8:
-        nw = int(h * 0.8); x = int((w - nw) * cx); im = im.crop((x, 0, x + nw, h))
+    if w / h > AR:
+        nw = int(h * AR); x = int((w - nw) * cx); im = im.crop((x, 0, x + nw, h))
     else:
-        nh = int(w / 0.8); y = int((h - nh) * cy); im = im.crop((0, y, w, y + nh))
+        nh = int(w / AR); y = int((h - nh) * cy); im = im.crop((0, y, w, y + nh))
     big = im.resize((int(W * 1.12), int(IMG_H * 1.12)), Image.LANCZOS)
     return big.filter(ImageFilter.UnsharpMask(2, 60, 2))
 
 # (image, label, caption words with *keyword*, zoom direction)
 scenes = [
-    (fit45(A, (800, 2, 1196, 426)), 'THE PROBLEM', 'Round trap ke liye *tile cutting* bahut mushkil hai', 1),
+    (fit45(A, (800, 2, 1196, 426), cx=0.75), 'THE PROBLEM', 'Round trap ke liye *tile cutting* bahut mushkil hai', 1),
     (fit45(sb('05'), (0, 105, 591, 845)), 'THE PROBLEM', 'Tile wala har baar *galat cutting* karega', -1),
     (fit45(sb('07'), (20, 105, 574, 797)), 'THE PROBLEM', 'Gaps, chips... area hamesha *ganda dikhega*', 1),
     (fit45(A, (3, 431, 398, 856)), 'THE PROBLEM', 'Aur yeh *dikkat* saalon tak rahegi', -1),
     (fit45(sb('11'), (50, 105, 541, 719)), 'THE SOLUTION', 'Iski jagah *Square*...', 1),
     (fit45(A, (800, 431, 1196, 856)), 'THE SOLUTION', '...ya *Linear* shower trap lagao', -1),
-    (fit45(sb('13'), (0, 150, 594, 892)), 'THE SOLUTION', 'Seedhi cutting, *perfect finish*', 1),
+    (fit45(sb('13'), (0, 150, 594, 892), cx=1.0), 'THE SOLUTION', 'Seedhi cutting, *perfect finish*', 1),
     (fit45(B, (802, 4, 1193, 652), cy=0.45), 'THE SOLUTION', 'Aur dikhne mein bhi *premium*', -1),
-    (fit45(A, (3, 860, 398, 1309)), 'PRO TIP', '*Tile Inserter* model bhi aata hai', 1),
+    (fit45(A, (3, 860, 398, 1309), cx=0.55), 'PRO TIP', '*Tile Inserter* model bhi aata hai', 1),
     (fit45(sb('16'), (0, 110, 591, 850)), 'PRO TIP', 'Cover pe *wahi tile* fit hoti hai', -1),
     (fit45(A, (404, 860, 794, 1309)), 'PRO TIP', 'Floor ke saath *poora merge*', 1),
     (fit45(B, (405, 659, 794, 1306), cy=0.6), 'FINAL LOOK', 'Pata hi nahi chalega *trap laga hai ki nahi*', -1),
@@ -53,6 +55,11 @@ p = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{U}/0687aa24-IMG_8501.mov',
 hook = np.frombuffer(p.stdout, np.uint8).reshape(-1, H, W, 3)
 HOOK_N = len(hook); HOOK_DUR = HOOK_N / FPS
 drain_card = A.crop((3, 2, 398, 426)).resize((560, 600), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 60, 2))
+
+def paste_ov(fr, ov):
+    a = ov.split()[3]
+    sh = Image.new('RGBA', ov.size, (0, 0, 0, 0)); sh.putalpha(a.point(lambda v: min(255, int(v * 1.0))).filter(ImageFilter.GaussianBlur(9)))
+    fr.paste(sh, (0, 0), sh); fr.paste(sh, (0, 0), sh); fr.paste(ov, (0, 0), ov)
 
 def ease(t): t = min(max(t, 0), 1); return 1 - (1 - t) ** 3
 
@@ -86,7 +93,6 @@ def draw_words(d, text, y, maxw, t, fnt, base=CREAM, hl=GOLD, center=True, stagg
     return len(lines) * lh
 
 grad = np.zeros((IMG_H, 1), np.float32)
-grad[IMG_H - 260:, 0] = np.linspace(0, 1, 260) ** 1.6
 grad = np.repeat(grad[:, :, None], 3, 2)
 
 def scene_frame(idx, t):
@@ -106,10 +112,10 @@ def scene_frame(idx, t):
     num = f'{idx + 1:02d}'
     lab = f'{num}  ·  {label}'
     lw = d.textlength(lab, font=f_lab)
-    d.rounded_rectangle((80, 1330, 80 + lw + 44, 1384), 27, outline=GOLD + (int(255 * kl),), width=2)
-    d.text((102, 1340), lab, font=f_lab, fill=GOLD + (int(255 * kl),))
-    draw_words(d, cap, 1420, W - 160, t - 0.1, f_cap, center=False)
-    fr.paste(ov, (0, 0), ov)
+    d.rounded_rectangle(((W - lw - 44) / 2, 1150, (W + lw + 44) / 2, 1204), 27, fill=(20, 18, 16, int(170 * kl)), outline=GOLD + (int(255 * kl),), width=2)
+    d.text(((W - lw) / 2, 1160), lab, font=f_lab, fill=GOLD + (int(255 * kl),))
+    draw_words(d, cap, 1235, W - 140, t - 0.1, f_cap, base=(255, 255, 255), hl=(255, 200, 105))
+    paste_ov(fr, ov)
     return fr
 
 def hook_frame(i):
@@ -159,14 +165,14 @@ def end_frame(t):
     a = a * (1 - grad) + np.array(BG, np.float32) * grad
     fr = Image.new('RGB', (W, H), BG); fr.paste(Image.fromarray(a.astype(np.uint8)), (0, 0))
     ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
-    draw_words(d, 'Save karo agle *bathroom renovation* ke liye', 1360, W - 160, t - 0.1, f_cap, center=False)
+    draw_words(d, 'Save karo agle *bathroom renovation* ke liye', 1150, W - 140, t - 0.1, f_cap, base=(255, 255, 255), hl=(255, 200, 105))
     kb = ease((t - 0.9) / 0.35)
     if kb > 0:
         txt = 'FOLLOW FOR MORE BATHROOM TIPS'
         tw = d.textlength(txt, font=f_lab)
-        d.rounded_rectangle((80, 1680 + (1 - kb) * 20, 80 + tw + 56, 1748 + (1 - kb) * 20), 34, fill=GOLD + (int(255 * kb),))
-        d.text((108, 1697 + (1 - kb) * 20), txt, font=f_lab, fill=BG + (int(255 * kb),))
-    fr.paste(ov, (0, 0), ov)
+        d.rounded_rectangle(((W - tw - 56) / 2, 1370 + (1 - kb) * 20, (W + tw + 56) / 2, 1438 + (1 - kb) * 20), 34, fill=GOLD + (int(255 * kb),))
+        d.text(((W - tw) / 2, 1387 + (1 - kb) * 20), txt, font=f_lab, fill=BG + (int(255 * kb),))
+    paste_ov(fr, ov)
     return fr
 
 # ---------- timeline ----------
@@ -190,11 +196,11 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'preview':
         for t in [float(x) for x in sys.argv[2:]]:
             si = max(i for i, st in enumerate(starts) if st <= t)
-            progress(seg_frame(si, t - starts[si]), t).save(f'{S}/prev_{t:05.2f}.png')
+            progress(seg_frame(si, t - starts[si]), t).save(f'{OUT}/prev_{t:05.2f}.png')
         sys.exit()
     NF = int(TOTAL * FPS)
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-                           '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', f'{S}/video_only.mp4'],
+                           '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', f'{OUT}/video_only.mp4'],
                           stdin=subprocess.PIPE)
     for n in range(NF):
         t = n / FPS
@@ -211,7 +217,7 @@ if __name__ == '__main__':
         fr = progress(fr, t)
         ff.stdin.write(fr.tobytes())
     ff.stdin.close(); ff.wait()
-    with open(f'{S}/timeline.txt', 'w') as f:
+    with open(f'{OUT}/timeline.txt', 'w') as f:
         f.write(f'TOTAL {TOTAL}\nHOOK {HOOK_DUR}\n')
         for (s, dur), st in zip(segs, starts): f.write(f'{s} {st:.2f} {dur:.2f}\n')
     print('done', TOTAL, NF)
