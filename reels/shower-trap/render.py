@@ -16,18 +16,19 @@ f_title = font('InterDisplay-Black.otf', 112)
 f_sub = font('InterDisplay-ExtraBold.otf', 70)
 f_small = font('Inter-SemiBold.otf', 34)
 
-A = Image.open(f'{U}/f04c7cb0-image.png').convert('RGB')
-B = Image.open(f'{U}/aeb9d166-image.png').convert('RGB')
-def sb(n): return Image.open(f'{S}/sb/frame_{n}.png').convert('RGB')
+# AI-upscaled (Real-ESRGAN x4) sources; crop boxes below are in original-pixel coords
+UP = 4
+A = Image.open(f'{S}/up/A.png').convert('RGB')
+B = Image.open(f'{S}/up/B.png').convert('RGB')
+def sb(n): return Image.open(f'{S}/up/frame_{n}.png').convert('RGB')
 
 def fit45(im, box, cx=0.5, cy=0.5):
-    im = im.crop(box); w, h = im.size
+    im = im.crop(tuple(v * UP for v in box)); w, h = im.size
     if w / h > AR:
         nw = int(h * AR); x = int((w - nw) * cx); im = im.crop((x, 0, x + nw, h))
     else:
         nh = int(w / AR); y = int((h - nh) * cy); im = im.crop((0, y, w, y + nh))
-    big = im.resize((int(W * 1.12), int(IMG_H * 1.12)), Image.LANCZOS)
-    return big.filter(ImageFilter.UnsharpMask(2, 60, 2))
+    return im.resize((int(W * 1.12), int(IMG_H * 1.12)), Image.LANCZOS)
 
 # (image, label, caption words with *keyword*, zoom direction)
 scenes = [
@@ -54,7 +55,6 @@ p = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{U}/0687aa24-IMG_8501.mov',
                     '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True)
 hook = np.frombuffer(p.stdout, np.uint8).reshape(-1, H, W, 3)
 HOOK_N = len(hook); HOOK_DUR = HOOK_N / FPS
-drain_card = A.crop((3, 2, 398, 426)).resize((560, 600), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 60, 2))
 
 def paste_ov(fr, ov):
     a = ov.split()[3]
@@ -102,7 +102,7 @@ def scene_frame(idx, t):
     bw, bh = img.size
     cw, ch = W * 1.12 / z, IMG_H * 1.12 / z
     x0 = (bw - cw) / 2 + zd * 18 * (k - 0.5); y0 = (bh - ch) / 2
-    pic = img.transform((W, IMG_H), Image.EXTENT, (x0, y0, x0 + cw, y0 + ch), Image.BILINEAR)
+    pic = img.transform((W, IMG_H), Image.EXTENT, (x0, y0, x0 + cw, y0 + ch), Image.BICUBIC)
     a = np.asarray(pic).astype(np.float32)
     a = a * (1 - grad) + np.array(BG, np.float32) * grad
     fr = Image.new('RGB', (W, H), BG); fr.paste(Image.fromarray(a.astype(np.uint8)), (0, 0))
@@ -121,37 +121,37 @@ def scene_frame(idx, t):
 def hook_frame(i):
     t = i / FPS
     fr = Image.fromarray(hook[i]).convert('RGB')
-    # darken top for title
-    a = np.asarray(fr).astype(np.float32)
-    g = np.ones((H, 1, 1), np.float32); g[:620, 0, 0] = 0.35 + 0.65 * np.linspace(0, 1, 620) ** 1.3
-    fr = Image.fromarray((a * g).astype(np.uint8))
     ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
-    k1 = ease(t / 0.35)
-    d.text((80, 120 + (1 - k1) * 30), 'Circular', font=f_sub, fill=CREAM + (int(255 * k1),))
-    d.text((74, 196 + (1 - k1) * 30), 'Shower Trap', font=f_title, fill=CREAM + (int(255 * k1),))
-    k2 = ease((t - 0.9) / 0.35)
+    draw_words(d, '*Tiles* toh perfect choose kar liye...', 1235, W - 140, t - 0.15, f_cap, base=(255, 255, 255), hl=(255, 200, 105))
+    paste_ov(fr, ov)
+    return fr
+
+TITLE_DUR = 1.9
+title_img = fit45(B, (6, 4, 397, 652), cy=0.5)
+def title_frame(t):
+    k = t / TITLE_DUR; z = 1.0 + 0.08 * k
+    bw, bh = title_img.size; cw, ch = W * 1.12 / z, IMG_H * 1.12 / z
+    x0 = (bw - cw) / 2; y0 = (bh - ch) / 2
+    fr = title_img.transform((W, H), Image.EXTENT, (x0, y0, x0 + cw, y0 + ch), Image.BICUBIC)
+    ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+    k1 = ease(t / 0.3)
+    for txt, fnt, y in [('...par Circular', f_sub, 170), ('Shower Trap?', f_title, 250)]:
+        tw = d.textlength(txt, font=fnt)
+        d.text(((W - tw) / 2, y + (1 - k1) * 30), txt, font=fnt, fill=(255, 255, 255, int(255 * k1)))
+    paste_ov(fr, ov)
+    dd = ImageDraw.Draw(fr)
+    kx = ease((t - 0.45) / 0.25)
+    if kx > 0:
+        cx, cy, r = W / 2, H * 0.5, 330 * kx
+        dd.line((cx - r, cy - r, cx + r, cy + r), fill=RED, width=34)
+        dd.line((cx - r, cy + r, cx + r, cy - r), fill=RED, width=34)
+    k2 = ease((t - 0.7) / 0.3)
     if k2 > 0:
-        txt = 'KABHI MAT LAGANA'; tw = d.textlength(txt, font=f_lab) * 1.0
-        d.rounded_rectangle((80, 345, 80 + tw + 48, 405), 8, fill=RED + (int(255 * k2),))
-        d.text((104, 357), txt, font=f_lab, fill=(255, 255, 255, int(255 * k2)))
-    fr.paste(ov, (0, 0), ov)
-    # drain card bottom-left with red X
-    kc = ease((t - 0.3) / 0.4)
-    if kc > 0:
-        cw, chh = drain_card.size
-        x, y = 70, int(1230 + (1 - kc) * 80)
-        sh = Image.new('RGBA', (cw + 40, chh + 40), (0, 0, 0, 0))
-        ImageDraw.Draw(sh).rounded_rectangle((20, 26, cw + 20, chh + 26), 34, fill=(0, 0, 0, int(110 * kc)))
-        sh = sh.filter(ImageFilter.GaussianBlur(14)); fr.paste(sh, (x - 20, y - 20), sh)
-        card = drain_card.copy(); m = rounded(card, 34)
-        m = m.point(lambda v: int(v * kc))
-        fr.paste(card, (x, y), m)
-        dd = ImageDraw.Draw(fr)
-        kx = ease((t - 1.3) / 0.25)
-        if kx > 0:
-            cx, cy, r = x + cw / 2, y + chh / 2, 190 * kx
-            dd.line((cx - r, cy - r, cx + r, cy + r), fill=RED, width=26)
-            dd.line((cx - r, cy + r, cx + r, cy - r), fill=RED, width=26)
+        txt = 'KABHI MAT LAGANA'; fb = font('InterDisplay-Black.otf', 64); tw = d.textlength(txt, font=fb)
+        b = Image.new('RGBA', (W, H), (0, 0, 0, 0)); db = ImageDraw.Draw(b)
+        db.rounded_rectangle(((W - tw) / 2 - 36, 1300, (W + tw) / 2 + 36, 1404), 14, fill=RED + (int(255 * k2),))
+        db.text(((W - tw) / 2, 1314), txt, font=fb, fill=(255, 255, 255, int(255 * k2)))
+        fr.paste(b, (0, 0), b)
     return fr
 
 end_img = fit45(B, (802, 659, 1193, 1306), cy=0.5)
@@ -160,7 +160,7 @@ def end_frame(t):
     bw, bh = end_img.size; z = 1.0 + 0.06 * k
     cw, ch = W * 1.12 / z, IMG_H * 1.12 / z
     x0 = (bw - cw) / 2; y0 = (bh - ch) / 2
-    pic = end_img.transform((W, IMG_H), Image.EXTENT, (x0, y0, x0 + cw, y0 + ch), Image.BILINEAR)
+    pic = end_img.transform((W, IMG_H), Image.EXTENT, (x0, y0, x0 + cw, y0 + ch), Image.BICUBIC)
     a = np.asarray(pic).astype(np.float32)
     a = a * (1 - grad) + np.array(BG, np.float32) * grad
     fr = Image.new('RGB', (W, H), BG); fr.paste(Image.fromarray(a.astype(np.uint8)), (0, 0))
@@ -176,7 +176,7 @@ def end_frame(t):
     return fr
 
 # ---------- timeline ----------
-segs = [('hook', HOOK_DUR)] + [(i, SC_DUR) for i in range(len(scenes))] + [('end', END_DUR)]
+segs = [('hook', HOOK_DUR), ('title', TITLE_DUR)] + [(i, SC_DUR) for i in range(len(scenes))] + [('end', END_DUR)]
 starts = []; tt = 0
 for s, dur in segs: starts.append(tt); tt += dur
 TOTAL = tt + XF
@@ -184,6 +184,7 @@ def seg_frame(si, t):
     s = segs[si][0]
     if s == 'hook': return hook_frame(min(int(t * FPS), HOOK_N - 1))
     if s == 'end': return end_frame(t)
+    if s == 'title': return title_frame(t)
     return scene_frame(s, t)
 
 def progress(fr, t):
@@ -200,7 +201,7 @@ if __name__ == '__main__':
         sys.exit()
     NF = int(TOTAL * FPS)
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-                           '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', f'{OUT}/video_only.mp4'],
+                           '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-pix_fmt', 'yuv420p', f'{OUT}/video_only.mp4'],
                           stdin=subprocess.PIPE)
     for n in range(NF):
         t = n / FPS
@@ -211,7 +212,7 @@ if __name__ == '__main__':
             nxt = starts[si + 1]
             if t >= nxt - XF and False: pass
         # crossfade: next segment starts at starts[si+1]; previous one lingers XF beyond its end
-        if si > 0 and t - starts[si] < XF and segs[si - 1][0] != 'hook':
+        if si > 0 and t - starts[si] < XF and segs[si - 1][0] not in ('hook', 'title'):
             prev = seg_frame(si - 1, t - starts[si - 1])
             fr = Image.blend(prev, fr, ease((t - starts[si]) / XF))
         fr = progress(fr, t)
