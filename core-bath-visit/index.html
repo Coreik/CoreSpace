@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoreBath Site Visit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product: a short, calm checkout a homeowner finishes on their phone
+   IDEA the site engineer's visit slip: what we check, when we come, what it costs, then the receipt
+   PICTURE the form itself in one column, with the visit slip (summary + total) beside it
+   COLOUR white ground, deep pool blue #0a4a63 lead, pale tile aqua support, coral #ff5a3c for the pay action
+   TYPE Manrope 800 display + Inter text
+   LAYOUT laptop: form column beside a sticky visit slip; phone: one column, slip summary in a sticky bottom bar */
+:root{color-scheme:light dark;--bg:light-dark(#eef5f7,#06161d);--card:light-dark(#ffffff,#0c222b);--ink:light-dark(#0b1d24,#e6f1f4);--mute:light-dark(#55707a,#8eabb5);--line:light-dark(#d6e4e8,#1d3a45);--pool:light-dark(#0a4a63,#5fb7d4);--aqua:light-dark(#dff0f4,#123542);--coral:#ff5a3c;--ok:#1f9d6b;--err:light-dark(#c8321b,#ff8a73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.wrap{display:grid;grid-template-columns:minmax(0,520px) minmax(0,340px);gap:28px;justify-content:center;padding:24px max(16px,4vw) 110px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px}
+.brand{display:flex;gap:10px;align-items:center;font:800 15px Manrope,sans-serif;color:var(--pool);padding:20px 22px 6px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--pool);display:grid;place-items:center}
+h1{font-size:clamp(28px,6vw,36px);line-height:1.08;padding:6px 22px 4px;text-wrap:balance}
+.lede{margin:0;padding:0 22px 16px;color:var(--mute)}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 22px}
+legend{float:left;width:100%;font:800 17px Manrope,sans-serif;margin-bottom:12px;padding:0}
+legend+*{clear:both}
+label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+label.f small{font-weight:400;color:var(--mute)}
+input[type=text],input[type=tel],textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+textarea{min-height:72px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.chip:focus-within,.pay:focus-within{outline:3px solid var(--coral);outline-offset:2px}
+[aria-invalid=true]{border-color:var(--err)!important}
+.err{color:var(--err);font-size:13px;margin:6px 0 0;min-height:0}
+.tel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.tel span{display:grid;place-items:center;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--aqua);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:grid;place-items:center;text-align:center;min-height:44px;min-width:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;font-weight:500;background:var(--card)}
+.chip span small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.chip input:checked+span{border-color:var(--pool);background:var(--aqua);font-weight:700}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days .chip span{padding:8px 2px;line-height:1.2}
+.step{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:12px;width:max-content}
+.step button{width:48px;height:46px;border:0;background:none;color:var(--pool);font:800 22px Manrope,sans-serif;cursor:pointer}
+.step output{min-width:44px;text-align:center;font:800 18px Manrope,sans-serif}
+.check{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--pool);margin:0}
+.pay{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;cursor:pointer}
+.pay input{width:20px;height:20px;accent-color:var(--pool);margin:0}
+.pay b{font-weight:600}.pay em{font-style:normal;font-weight:700;white-space:nowrap}
+.pay span{grid-column:2/-1;font-size:13px;color:var(--mute)}
+.pay:has(input:checked){border-color:var(--pool);background:var(--aqua)}
+.cta{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--coral);color:#fff;font:700 17px Manrope,sans-serif;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px}
+.cta:disabled{opacity:.7;cursor:progress}
+.spin{width:18px;height:18px;border:2.5px solid #fff6;border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(1turn)}}
+.fine{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
+.slip{position:sticky;top:24px;overflow:hidden}
+.slipTop{background:var(--pool);color:#fff;padding:20px 22px}
+.slipTop h2{font-size:22px}
+.slipTop p{margin:4px 0 0;font-size:14px;opacity:.85}
+.slipBody{padding:6px 22px 20px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.row span:first-child{color:var(--mute)}
+.row span:last-child{text-align:right;font-weight:500}
+.tot{border-bottom:0;font-size:17px}.tot span{color:var(--ink)!important;font:800 22px Manrope,sans-serif!important;white-space:nowrap}
+.inc{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;font-size:14px}
+.inc li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px}
+.inc li::before{content:"";width:16px;height:16px;margin-top:3px;border-radius:50%;background:var(--pool) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.6 2.5L13 6.5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E")}
+.adj{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--aqua);font-size:14px}
+.done{padding:28px 22px;text-align:left}
+.done .tick{width:56px;height:56px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin-bottom:14px;animation:pop .4s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.done h2{font-size:28px;line-height:1.1;margin-bottom:8px}
+.done p{color:var(--mute);margin:0 0 16px}
+.next{margin:18px 0 0;padding:0;list-style:none;counter-reset:n;display:grid;gap:12px}
+.next li{counter-increment:n;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px}
+.next li::before{content:counter(n);width:28px;height:28px;border-radius:50%;background:var(--aqua);color:var(--pool);font:800 14px Manrope,sans-serif;display:grid;place-items:center}
+.ghost{font:600 15px Inter,sans-serif;color:var(--pool);background:none;border:1.5px solid var(--line);border-radius:12px;min-height:46px;padding:0 16px;cursor:pointer;margin-top:18px}
+.note{font-size:13px;color:var(--mute);padding:0 22px 20px;margin:0}
+.bar{display:none}
+[hidden]{display:none!important}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,520px)}.slip{position:static;order:-1}.slipBody .inc,.slipBody .adj{display:none}
+.bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));justify-content:space-between;align-items:center;gap:12px}
+.bar strong{font:800 22px Manrope,sans-serif;white-space:nowrap}.bar a{background:var(--coral);color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:12px;white-space:nowrap}}
+@media(max-width:600px){.slip{display:none}.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:380px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}.done .tick{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main class="card" id="main">
+  <form id="form" novalidate>
+    <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10h14v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#fff"/><path d="M5 10V5a2 2 0 0 1 4 0" stroke="#fff" stroke-width="2" fill="none"/></svg></span>CoreBath</div>
+    <h1>Book your site visit</h1>
+    <p class="lede">We measure, check your plumbing and waterproofing, and give you a written fixed quote. Bengaluru only.</p>
+
+    <fieldset>
+      <legend>Your bathrooms</legend>
+      <label class="f" id="nLbl">How many bathrooms?</label>
+      <div class="step" role="group" aria-labelledby="nLbl"><button type="button" id="minus" aria-label="One fewer">−</button><output id="n" aria-live="polite">2</output><button type="button" id="plus" aria-label="One more">+</button></div>
+      <label class="f">Package you are leaning towards <small>(you can change your mind at the visit)</small></label>
+      <div class="chips" id="pkg"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Where we are coming</legend>
+      <label class="f" for="soc">Apartment or house, and society name</label>
+      <input type="text" id="soc" autocomplete="address-line1" value="Flat 402, Palm Meadows">
+      <div class="two">
+        <div><label class="f" for="area">Neighbourhood</label><input type="text" id="area" value="Whitefield"></div>
+        <div><label class="f" for="pin">PIN code</label><input type="text" id="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" value="560066"><p class="err" id="pinErr"></p></div>
+      </div>
+      <label class="f" for="access">Access or society rules <small>(optional)</small></label>
+      <textarea id="access" placeholder="Visitor pass at gate, work only 10 am to 6 pm on weekdays">Security will ask for the flat number at the main gate.</textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>When suits you</legend>
+      <div class="days" id="days"></div>
+      <label class="f">Time</label>
+      <div class="chips" id="slots"></div>
+      <p class="fine" style="text-align:left">This is your preferred time. We call to confirm it.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Your details</legend>
+      <label class="f" for="name">Name</label>
+      <input type="text" id="name" autocomplete="name" value="Priya Raman"><p class="err" id="nameErr"></p>
+      <label class="f" for="phone">Mobile number</label>
+      <div class="tel"><span>+91</span><input type="tel" id="phone" inputmode="numeric" maxlength="10" autocomplete="tel-national" value="9000000000"></div><p class="err" id="phoneErr"></p>
+      <label class="check"><input type="checkbox" id="wa" checked> Send me updates on WhatsApp</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Payment</legend>
+      <label class="pay"><input type="radio" name="pay" value="now" checked><b>Pay now with UPI</b><em>₹999</em><span>Your visit is confirmed as soon as payment goes through.</span></label>
+      <label class="pay"><input type="radio" name="pay" value="visit"><b>Pay at the visit</b><em>₹999</em><span>Pay our engineer by UPI or cash when they arrive.</span></label>
+      <button class="cta" id="go" type="submit">Pay ₹999 and book</button>
+      <p class="fine">The ₹999 is adjusted in full against your project if you book within 15 days.</p>
+    </fieldset>
+    <p class="note">Sample details are filled in to show the flow. Payment here is simulated: no money moves and nothing is sent.</p>
+  </form>
+
+  <section class="done" id="done" hidden aria-live="polite">
+    <div class="tick"><svg width="28" height="28" viewBox="0 0 18 18"><path d="M4.5 9.5l3 3L14 6" stroke="#fff" stroke-width="2.2" fill="none"/></svg></div>
+    <h2 id="doneTitle">Your site visit is booked.</h2>
+    <p id="doneSub"></p>
+    <div id="doneRows"></div>
+    <ol class="next">
+      <li>We call you to confirm the day and time.</li>
+      <li>Our engineer measures, checks plumbing points and existing waterproofing, and goes through the packages with you.</li>
+      <li>You get a written fixed quote, valid for 15 days, that you can open, sign and book on your phone.</li>
+    </ol>
+    <button class="ghost" id="again" type="button">Edit booking</button>
+  </section>
+</main>
+
+<aside class="card slip" aria-label="Visit summary">
+  <div class="slipTop"><h2>Site visit</h2><p id="slipWhen"></p></div>
+  <div class="slipBody">
+    <div id="slipRows"></div>
+    <div class="row tot"><span>Total</span><span>₹999</span></div>
+    <ul class="inc"><li>Measurement of every bathroom</li><li>Plumbing points and existing waterproofing checked</li><li>Packages explained with samples</li><li>Written fixed quote, valid 15 days</li></ul>
+    <p class="adj">Book your renovation within 15 days and the full ₹999 comes off your first payment.</p>
+  </div>
+</aside>
+</div>
+<div class="bar" id="bar"><div><div style="font-size:13px;color:var(--mute)">Site visit</div><strong>₹999</strong></div><a href="#go" id="barGo">Book visit</a></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PKG=[['essential','Core Essential','₹1,45,000'],['signature','Core Signature','₹2,20,000'],['luxe','Core Luxe','from ₹3,00,000'],['unsure','Not sure yet','']];
+const SLOTS=['10 am – 12 pm','12 – 2 pm','3 – 5 pm','5 – 7 pm'];
+const S={n:2,pkg:'signature',day:1,slot:SLOTS[0]};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const today=new Date();
+const DAYS=Array.from({length:7},(_,i)=>{const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i+1);return d});
+const dLong=d=>d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+
+$('pkg').innerHTML=PKG.map(p=>`<label class="chip"><input type="radio" name="pkg" value="${p[0]}" ${p[0]===S.pkg?'checked':''}><span>${p[1]}${p[2]?`<small>${p[2]}</small>`:''}</span></label>`).join('');
+$('days').innerHTML=DAYS.map((d,i)=>`<label class="chip"><input type="radio" name="day" value="${i}" ${i===S.day?'checked':''} aria-label="${dLong(d)}"><span>${d.toLocaleDateString('en-IN',{weekday:'short'})}<small>${d.getDate()} ${d.toLocaleDateString('en-IN',{month:'short'})}</small></span></label>`).join('');
+$('slots').innerHTML=SLOTS.map(s=>`<label class="chip"><input type="radio" name="slot" value="${s}" ${s===S.slot?'checked':''}><span>${s}</span></label>`).join('');
+
+function summary(){
+  const p=PKG.find(x=>x[0]===S.pkg);
+  return [['Bathrooms',String(S.n)],['Interested in',p[1]],['Where',[$('soc').value,$('area').value].filter(Boolean).join(', ')||'Not filled in'],['Preferred',`${dLong(DAYS[S.day])}, ${S.slot}`],['Payment',payNow()?'UPI, now':'At the visit']];
+}
+const payNow=()=>document.querySelector('input[name=pay]:checked').value==='now';
+const rows=a=>a.map(r=>`<div class="row"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('');
+function render(){
+  $('n').textContent=S.n;$('minus').disabled=S.n<=1;$('plus').disabled=S.n>=6;
+  $('slipWhen').textContent=`${dLong(DAYS[S.day])}, ${S.slot}`;
+  $('slipRows').innerHTML=rows(summary());
+  $('go').textContent=payNow()?'Pay ₹999 and book':'Book visit, pay ₹999 there';
+}
+
+$('minus').onclick=()=>{if(S.n>1){S.n--;render()}};
+$('plus').onclick=()=>{if(S.n<6){S.n++;render()}};
+$('form').addEventListener('change',e=>{const t=e.target;if(t.name==='pkg')S.pkg=t.value;if(t.name==='day')S.day=+t.value;if(t.name==='slot')S.slot=t.value;render()});
+$('form').addEventListener('input',e=>{if(e.target.id==='phone'||e.target.id==='pin')e.target.value=e.target.value.replace(/\D/g,'');if(e.target.getAttribute('aria-invalid'))check(false);render()});
+
+function check(show=true){
+  const errs=[];
+  const set=(id,msg)=>{$(id).setAttribute('aria-invalid',msg?'true':'false');if(show||!msg)$(id+'Err').textContent=msg;if(msg)errs.push(id)};
+  set('name',$('name').value.trim().length<2?'Please add your name.':'');
+  set('phone',/^[6-9]\d{9}$/.test($('phone').value)?'':'Enter a 10-digit mobile number.');
+  const pin=$('pin').value;
+  set('pin',!/^\d{6}$/.test(pin)?'Enter a 6-digit PIN code.':(!pin.startsWith('56')?'We serve Bengaluru only. Check the PIN code.':''));
+  return errs;
+}
+
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const errs=check();
+  if(errs.length){$(errs[0]).focus();return}
+  const b=$('go'),now=payNow();
+  b.disabled=true;b.innerHTML=`<span class="spin"></span>${now?'Waiting for UPI':'Booking'}`;
+  setTimeout(()=>{
+    const ref='SV-'+String(today.getFullYear()).slice(2)+String(today.getMonth()+1).padStart(2,'0')+String(today.getDate()).padStart(2,'0')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+    $('doneTitle').textContent='Your site visit is booked.';
+    $('doneSub').textContent=now?`₹999 paid. Booking ${ref}.`:`Booking ${ref}. Pay ₹999 to our engineer at the visit.`;
+    $('doneRows').innerHTML=rows([['Name',$('name').value.trim()],['Mobile','+91 '+$('phone').value],...summary()]);
+    $('form').hidden=true;$('done').hidden=false;$('bar').hidden=true;
+    b.disabled=false;render();
+    $('main').scrollIntoView({block:'start'});$('doneTitle').setAttribute('tabindex','-1');$('doneTitle').focus();
+  },1300);
+});
+$('again').onclick=()=>{$('done').hidden=true;$('form').hidden=false;$('bar').hidden=false;$('go').focus()};
+$('barGo').onclick=e=>{e.preventDefault();$('go').scrollIntoView({block:'center'});$('go').focus()};
+render();
+}
+</script>
+</body>
+</html>
