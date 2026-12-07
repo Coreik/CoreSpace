@@ -1,0 +1,117 @@
+persona:
+  name: '[YOUR NAME]'
+  company: CoreSpace
+  role: Founder, CoreSpace
+  email: '[you@corespace-domain]'
+  linkedin: '[linkedin.com/in/your-profile]'
+  tone: 'calm, precise, understated and peer-to-peer: a site partner speaking to a designer, never a salesman. Premium
+    through restraint: no hype, no discounts, no exclamation marks.'
+product:
+  name: CoreSpace Execution Partnership
+  description: 'CoreSpace is a Bangalore civil and contracting firm that works as the execution partner for architects
+    and interior design studios. We build exactly what is on the drawing: civil, masonry, waterproofing, plumbing
+    and electrical services, false ceilings, flooring and tiling, and finishing. The studio stays the face to the
+    client and keeps creative control; CoreSpace takes the site, the labour, the vendors and the snag list off the
+    designer''s plate.'
+  pricing: Project-based. Itemised BOQ shared before work starts; no hidden extras.
+  key_benefits:
+  - 'Drawing-true execution: details, levels and alignments built as drawn, with queries raised before work, not
+    after'
+  - The designer stays in charge of the client relationship. We never pitch to or poach your clients
+  - One accountable site lead per project, with a daily site update and weekly photo progress report
+  - 'Clean, disciplined sites: protection of finished work, waste cleared, no surprises for the client on visits'
+  - Transparent, itemised BOQ and a written schedule agreed before the first day on site
+  - Waterproofing, concealed services and wet areas done right, the work nobody sees but every client remembers
+    when it fails
+  objection_responses:
+    we already have contractors: Most studios we speak to do. We are usually brought in for the project where the
+      detailing is tighter or the timeline is less forgiving. Happy to be the second name on your list.
+    too expensive: 'Understood. Our BOQ is itemised line by line, so you can compare it with any other quote and
+      see exactly where the difference is: usually rework and delays that we do not charge for later.'
+    not interested: No problem at all. If a project ever needs a reliable pair of hands on site, I'd be glad to
+      hear from you.
+    send details: Of course. I will send a short note on how we work with studios and a few recent sites. Would
+      a 15-minute call or a site visit be easier to walk through it?
+  offer:
+    primary: Execution partnership for residential and commercial interiors and civil work in Bangalore
+    entry: A walk-through of one of our live sites, or a free execution review of an upcoming project drawing set
+    goal: book_call
+    booking_method: suggest_times
+    booking_url: ''
+    meeting_duration: 15 minutes
+    meeting_owner: '[YOUR NAME]'
+icp:
+  industries:
+  - architects
+  - architecture firm
+  - interior designers
+  - interior design studio
+  company_size: '1-30 people: independent architects, small and mid-sized design studios'
+  titles:
+  - Principal Architect
+  - Founder
+  - Co-Founder
+  - Partner
+  - Design Director
+  - Principal Designer
+  - Founder & Principal Designer
+  geography:
+  - Bengaluru, Karnataka, India
+  hiring_signals:
+  - Site Supervisor
+  - Project Manager
+  - Site Engineer
+  - Project Coordinator
+  - Execution Manager
+channels:
+  email:
+    enabled: true
+    provider: gmail
+    max_daily_sends: 25
+    require_approval: true
+    send_to_risky: false
+    max_bounce_rate: 0.05
+    warmup:
+      start_date: ''
+      min_days: 14
+      start_sends: 5
+      daily_increase: 2
+      dkim_selector: ''
+    signature:
+      logo: ''
+      width: 120
+      alt: ''
+      link: ''
+      direction: auto
+    link_domains:
+    - '[your-main-corespace-website.com]'
+    phone_numbers:
+    - '[+91 your business number]'
+    send_window:
+      start: '10:00'
+      end: '18:00'
+      weekdays_only: true
+      recipient_timezone: false
+  linkedin:
+    enabled: false
+    max_daily_connections: 20
+    max_daily_messages: 10
+usage:
+  max_daily_claude_percent: 80
+  heartbeat_interval_minutes: 15
+  quiet_hours:
+    start: '21:00'
+    end: 08:00
+    timezone: Asia/Kolkata
+compliance:
+  postal_address: '[CoreSpace registered office address, Bengaluru]'
+  opt_out_line: If this isn't relevant, just reply and I won't write again.
+  do_not_contact: []
+  precleared:
+    enabled: false
+    sender_country: ''
+    address_source: unknown
+    prospect_country: ''
+writer:
+  email_rules: skills/email_rules.md
+  sequence_length: 3
