@@ -59,7 +59,7 @@ To use a different sheet later, add a script property `SHEET_ID` with that sheet
 
    | Name | Type | Value |
    |---|---|---|
-   | `SHEET_WEBHOOK_URL` | Text | Web app URL from step 1 |
+   | `SHEET_WEBHOOK_URL` | Secret | Web app URL from step 1 |
    | `SHEET_SECRET` | Secret | the code the `setup` log printed |
 
    Click **Deploy** to save them. They take effect straight away.

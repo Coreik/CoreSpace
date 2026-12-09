@@ -1,6 +1,9 @@
 name = "corebath-visit"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
+# Keep variables added in the Cloudflare dashboard when GitHub pushes redeploy.
+keep_vars = true
+workers_dev = true
 
 [assets]
 directory = "./public"
