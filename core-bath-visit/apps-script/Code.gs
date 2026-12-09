@@ -1,15 +1,17 @@
 /**
  * CoreBath site visits: receives bookings from the Cloudflare site and adds a row
- * to the "Site Visits" tab of your Google Sheet. Creates the tab the first time.
+ * to the "Site Visits" tab of the CoreBath Site Visits Google Sheet.
  *
- * This is its own Apps Script project (script.google.com > New project), so it does
- * not touch the script behind your quote builder sheet.
- *
- * Script properties (Project Settings > Script properties):
- *   SHEET_ID      the long ID in your Google Sheet's link, between /d/ and /edit
- *   SHEET_SECRET  any long random text; put the same text in Cloudflare as SHEET_SECRET
+ * Set up once:
+ *   1. In the sheet, open Extensions > Apps Script, replace Code.gs with this file and save.
+ *   2. Choose "setup" in the function list and click Run. Allow access when Google asks.
+ *      The log shows the SHEET_SECRET to paste into Cloudflare.
+ *   3. Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone.
+ *      Copy the Web app URL into Cloudflare as SHEET_WEBHOOK_URL.
  */
 
+// The CoreBath Site Visits sheet. A SHEET_ID script property, if set, takes its place.
+const DEFAULT_SHEET_ID = '1Rd8UziKuGheffbKFq585ABv1BmkQnnMkzLU_zLo0hGU';
 const TAB = 'Site Visits';
 const HEADERS = [
   'Received (IST)', 'Booking ref', 'Status', 'Name', 'Mobile', 'WhatsApp updates',
@@ -32,7 +34,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const sheet = tab(SpreadsheetApp.openById(props.getProperty('SHEET_ID')));
+    const sheet = tab(book());
     sheet.appendRow([
       r.received, r.ref, 'New', r.name, r.mobile, r.whatsapp ? 'Yes' : 'No',
       r.bathrooms, r.package, r.address, r.area, r.pin, r.access,
@@ -42,6 +44,10 @@ function doPost(e) {
     lock.releaseLock();
   }
   return reply({ ok: true });
+}
+
+function book() {
+  return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID') || DEFAULT_SHEET_ID);
 }
 
 function tab(ss) {
@@ -70,7 +76,24 @@ function reply(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** Run once from the editor to check the sheet link works: adds a test row. */
+/**
+ * Run once from the editor. Makes the shared password (SHEET_SECRET) if there isn't one,
+ * checks the sheet can be opened, and prints what to paste into Cloudflare.
+ */
+function setup() {
+  const props = PropertiesService.getScriptProperties();
+  let secret = props.getProperty('SHEET_SECRET');
+  if (!secret) {
+    secret = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+    props.setProperty('SHEET_SECRET', secret);
+  }
+  const sheet = tab(book());
+  Logger.log('Sheet OK: ' + sheet.getParent().getName() + ' > ' + sheet.getName());
+  Logger.log('SHEET_SECRET for Cloudflare: ' + secret);
+  Logger.log('Next: Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone), then copy the Web app URL.');
+}
+
+/** Optional: adds an SV-TEST row so you can see a booking arrive. Delete the row afterwards. */
 function testRow() {
   const props = PropertiesService.getScriptProperties();
   const e = { postData: { contents: JSON.stringify({ secret: props.getProperty('SHEET_SECRET'), row: {

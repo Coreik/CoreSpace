@@ -18,29 +18,30 @@ Set it up in this order: Google Sheet, then Cloudflare.
 
 ---
 
-## 1. Google Sheet (about 10 minutes)
+## 1. Google Sheet (about 5 minutes)
 
-This is a separate script from the one behind your quote builder, so it doesn't touch that one.
+The sheet is already made: [CoreBath Site Visits](https://docs.google.com/spreadsheets/d/1Rd8UziKuGheffbKFq585ABv1BmkQnnMkzLU_zLo0hGU/edit) in your Google Drive. It has a **Site Visits** tab with the headings, a frozen header row, India time, and a **Status** drop-down. What's left is the small script that lets the booking page write into it.
 
-1. Go to <https://script.google.com> and click **New project**. Name it `CoreBath site visits`.
-2. Delete what's in `Code.gs` and paste in everything from `apps-script/Code.gs`. Save.
-3. Click **Project Settings** (the gear) → **Script properties** → **Add script property**, and add two:
-   - `SHEET_ID`: the long code in your Google Sheet's link, between `/d/` and `/edit`.
-   - `SHEET_SECRET`: a long random password you make up, at least 30 characters. You'll paste the same text into Cloudflare.
-4. Back in the editor, choose `testRow` in the function list and click **Run**. Allow access when Google asks.
-   A **Site Visits** tab with headings and one `SV-TEST` row should appear in your sheet. Delete the test row.
-5. Click **Deploy** → **New deployment** → gear → **Web app**:
+1. Open the sheet and click **Extensions → Apps Script**.
+2. Delete what's in `Code.gs`, paste in everything from `apps-script/Code.gs`, and click **Save**.
+3. In the function list at the top, choose **setup** and click **Run**. Google asks for access the first time: click **Review permissions**, pick your account, then **Advanced → Go to (project name) → Allow**. Google shows that warning for every script you write yourself.
+4. The log at the bottom shows `SHEET_SECRET for Cloudflare: …`. Copy that long code. It's your `SHEET_SECRET`.
+5. Click **Deploy → New deployment**, click the gear and choose **Web app**:
    - Execute as: **Me**
    - Who has access: **Anyone**
    Click **Deploy** and copy the **Web app URL** (ends in `/exec`). That's your `SHEET_WEBHOOK_URL`.
+6. Optional: choose **testRow** and click **Run** to see an `SV-TEST` row appear in the sheet. Delete the row afterwards.
 
 "Anyone" lets Cloudflare reach the script, but the script refuses anything without your `SHEET_SECRET`.
 
 If you edit the script later, use **Deploy → Manage deployments → Edit → New version**, so the URL stays the same.
 
-The tab gets these columns: Received (IST), Booking ref, Status, Name, Mobile, WhatsApp updates, Bathrooms, Package, Address, Neighbourhood, PIN, Access notes, Preferred date, Preferred time, Payment, Sales notes.
-- **Status** starts as `New` and has a drop-down (Called, Visit confirmed, Visited, Quote sent, Won, Lost) for your team to update.
+The columns are: Received (IST), Booking ref, Status, Name, Mobile, WhatsApp updates, Bathrooms, Package, Address, Neighbourhood, PIN, Access notes, Preferred date, Preferred time, Payment, Sales notes.
+- **Status** starts as `New` on each booking. Your team changes it from the drop-down: Called, Visit confirmed, Visited, Quote sent, Won, Lost.
 - **WhatsApp updates** only records whether the client ticked "Send me updates on WhatsApp". No message is sent.
+- **Sales notes** is left empty for your team.
+
+To use a different sheet later, add a script property `SHEET_ID` with that sheet's ID (the code between `/d/` and `/edit` in its link). The script makes the **Site Visits** tab there if it's missing.
 
 ---
 
@@ -59,7 +60,7 @@ The tab gets these columns: Received (IST), Booking ref, Status, Name, Mobile, W
    | Name | Type | Value |
    |---|---|---|
    | `SHEET_WEBHOOK_URL` | Text | Web app URL from step 1 |
-   | `SHEET_SECRET` | Secret | the same text as in the Google script |
+   | `SHEET_SECRET` | Secret | the code the `setup` log printed |
 
 5. Go to **Deployments** and **Retry deployment** on the latest one, so the settings take effect.
 6. **Your own address (optional):** **Custom domains → Set up a domain**, for example `visit.corebath.in`. If corebath.in's DNS isn't on Cloudflare, Cloudflare shows you a CNAME record to add wherever your DNS is managed.
@@ -72,7 +73,7 @@ Until both settings are added, the page tells clients "Booking is not open yet" 
 
 1. Open your link on your phone, go through the steps and slide to book.
 2. Check for a new row in **Site Visits**.
-3. If the page says the booking didn't go through, open the Cloudflare project → **Functions** (or **Logs**) and try again. A line starting `Sheet said …` means `SHEET_WEBHOOK_URL` is wrong, or the two `SHEET_SECRET` values don't match.
+3. If the page says the booking didn't go through, open the Cloudflare project → **Functions** (or **Logs**) and try again. A line starting `Sheet said …` means `SHEET_WEBHOOK_URL` is wrong, or `SHEET_SECRET` doesn't match the code the `setup` log printed (run **setup** again to see it).
 
 Then send clients the link, for example in your Instagram bio, WhatsApp replies and ads.
 
