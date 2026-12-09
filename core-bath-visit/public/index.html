@@ -2,244 +2,356 @@
 <html lang="en" data-api="/api/book">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CoreBath Site Visit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<title>Book a CoreBath Visit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday product: a short, calm checkout a homeowner finishes on their phone
-   IDEA the site engineer's visit slip: what we check, when we come, what it costs (paid at the visit), then the receipt
-   PICTURE the form itself in one column, with the visit slip (summary + total) beside it
-   COLOUR white ground, deep pool blue #0a4a63 lead, pale tile aqua support, coral #ff5a3c for the book action
-   TYPE Manrope 800 display + Inter text
-   LAYOUT laptop: form column beside a sticky visit slip; phone: one column, slip summary in a sticky bottom bar */
-:root{color-scheme:light dark;--bg:light-dark(#eef5f7,#06161d);--card:light-dark(#ffffff,#0c222b);--ink:light-dark(#0b1d24,#e6f1f4);--mute:light-dark(#55707a,#8eabb5);--line:light-dark(#d6e4e8,#1d3a45);--pool:light-dark(#0a4a63,#5fb7d4);--aqua:light-dark(#dff0f4,#123542);--coral:#ff5a3c;--ok:#1f9d6b;--err:light-dark(#c8321b,#ff8a73)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE everyday, premium fintech-app feel: dark, confident, one question at a time
+   IDEA a members' visit pass: every answer is printed onto a dark card, which gets stamped when booked
+   PICTURE the visit pass card, live; beside the questions on a laptop, on the intro and review screens on a phone
+   COLOUR near-black ground, white ink, one sharp aqua #4fd3ff (water) for selection and the hard 3D edges
+   TYPE Sora 800 lowercase headings + Inter text
+   LAYOUT laptop: question column left, sticky pass right; phone: one full-height screen per question, actions at the thumb */
+:root{color-scheme:dark;--bg:#0b0b0c;--s1:#151517;--s2:#1f1f23;--line:#2c2c31;--ink:#f5f5f2;--mute:#9a9aa1;--aq:#4fd3ff;--aqd:#1b8fb3;--err:#ff7a66}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em;margin:0}
-.wrap{display:grid;grid-template-columns:minmax(0,520px) minmax(0,340px);gap:28px;justify-content:center;padding:24px max(16px,4vw) 110px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:24px}
-.brand{display:flex;gap:10px;align-items:center;font:800 15px Manrope,sans-serif;color:var(--pool);padding:20px 22px 6px}
-.logo{width:34px;height:34px;border-radius:9px;background:var(--pool);display:grid;place-items:center}
-h1{font-size:clamp(28px,6vw,36px);line-height:1.08;padding:6px 22px 4px;text-wrap:balance}
-.lede{margin:0;padding:0 22px 16px;color:var(--mute)}
-fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 22px}
-legend{float:left;width:100%;font:800 17px Manrope,sans-serif;margin-bottom:12px;padding:0}
-legend+*{clear:both}
-label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
-label.f small{font-weight:400;color:var(--mute)}
-input[type=text],input[type=tel],textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
-textarea{min-height:72px;resize:vertical}
-input:focus-visible,textarea:focus-visible,button:focus-visible,.chip:focus-within{outline:3px solid var(--coral);outline-offset:2px}
-[aria-invalid=true]{border-color:var(--err)!important}
-.err{color:var(--err);font-size:13px;margin:6px 0 0;min-height:0}
-.tel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
-.tel span{display:grid;place-items:center;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--aqua);font-weight:600}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{position:relative}
-.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.chip span{display:grid;place-items:center;text-align:center;min-height:44px;min-width:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;font-weight:500;background:var(--card)}
-.chip span small{display:block;font-size:13px;color:var(--mute);font-weight:400}
-.chip input:checked+span{border-color:var(--pool);background:var(--aqua);font-weight:700}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.days .chip span{padding:8px 2px;line-height:1.2}
-.step{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:12px;width:max-content}
-.step button{width:48px;height:46px;border:0;background:none;color:var(--pool);font:800 22px Manrope,sans-serif;cursor:pointer}
-.step output{min-width:44px;text-align:center;font:800 18px Manrope,sans-serif}
-.check{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px}
-.check input{width:22px;height:22px;accent-color:var(--pool);margin:0}
-.cta{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--coral);color:#fff;font:700 17px Manrope,sans-serif;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px}
-.cta:disabled{opacity:.7;cursor:progress}
-.spin{width:18px;height:18px;border:2.5px solid #fff6;border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite}
-@keyframes r{to{transform:rotate(1turn)}}
-.fine{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
-.slip{position:sticky;top:24px;overflow:hidden}
-.slipTop{background:var(--pool);color:#fff;padding:20px 22px}
-.slipTop h2{font-size:22px}
-.slipTop p{margin:4px 0 0;font-size:14px;opacity:.85}
-.slipBody{padding:6px 22px 20px}
-.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
-.row span:first-child{color:var(--mute)}
-.row span:last-child{text-align:right;font-weight:500}
-.tot{border-bottom:0;font-size:17px}.tot span{color:var(--ink)!important;font:800 22px Manrope,sans-serif!important;white-space:nowrap}
-.inc{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;font-size:14px}
-.inc li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px}
-.inc li::before{content:"";width:16px;height:16px;margin-top:3px;border-radius:50%;background:var(--pool) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.6 2.5L13 6.5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E")}
-.adj{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--aqua);font-size:14px}
-.done{padding:28px 22px;text-align:left}
-.done .tick{width:56px;height:56px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin-bottom:14px;animation:pop .4s ease-out}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-.done h2{font-size:28px;line-height:1.1;margin-bottom:8px}
-.done p{color:var(--mute);margin:0 0 16px}
-.next{margin:18px 0 0;padding:0;list-style:none;counter-reset:n;display:grid;gap:12px}
-.next li{counter-increment:n;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px}
-.next li::before{content:counter(n);width:28px;height:28px;border-radius:50%;background:var(--aqua);color:var(--pool);font:800 14px Manrope,sans-serif;display:grid;place-items:center}
-.ghost{font:600 15px Inter,sans-serif;color:var(--pool);background:none;border:1.5px solid var(--line);border-radius:12px;min-height:46px;padding:0 16px;cursor:pointer;margin-top:18px}
-.note{font-size:13px;color:var(--mute);padding:0 22px 20px;margin:0}
-.bar{display:none}
-[hidden]{display:none!important}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,520px)}.slip{position:static;order:-1}.slipBody .inc,.slipBody .adj{display:none}
-.bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));justify-content:space-between;align-items:center;gap:12px}
-.bar strong{font:800 22px Manrope,sans-serif;white-space:nowrap}.bar a{background:var(--coral);color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:12px;white-space:nowrap}}
-@media(max-width:600px){.slip{display:none}.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:380px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}.done .tick{animation:none}}
-.fee{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border:1.5px solid var(--pool);background:var(--aqua);border-radius:14px;padding:14px 16px}
-.fee b{font-weight:700}.fee em{font-style:normal;font:800 20px Manrope,sans-serif;white-space:nowrap}
-.fee span{grid-column:1/-1;font-size:14px;color:var(--mute)}
-.formErr{background:color-mix(in srgb,var(--err) 12%,transparent);color:var(--err);border-radius:12px;padding:12px 14px;margin:14px 0 0;font-size:14px}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:Sora,Inter,sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+.app{min-height:100%;display:grid;grid-template-columns:minmax(0,560px) minmax(0,400px);gap:clamp(32px,6vw,96px);justify-content:center;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.col{display:flex;flex-direction:column;min-height:calc(100svh - 40px)}
+.top{display:flex;align-items:center;gap:14px;height:48px}
+.icon{width:44px;height:44px;border:1px solid var(--line);background:var(--s1);border-radius:0;display:grid;place-items:center;cursor:pointer;flex:none}
+.icon[hidden]{display:grid!important;visibility:hidden}
+.prog{flex:1;height:4px;background:var(--s2);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--aq);transition:width .35s ease}
+.count{font:600 13px Inter;color:var(--mute);min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
+.wm{font:800 16px Sora,sans-serif;letter-spacing:-.02em}
+.wm span{color:var(--aq)}
+.stage{flex:1;display:flex;flex-direction:column;padding-top:clamp(20px,6vh,64px)}
+.q{display:none;flex:1;flex-direction:column}
+.q.on{display:flex;animation:inR .32s cubic-bezier(.2,.8,.2,1)}
+.q.on.backIn{animation-name:inL}
+@keyframes inR{from{opacity:0;transform:translateX(28px)}}
+@keyframes inL{from{opacity:0;transform:translateX(-28px)}}
+.kick{font:600 13px Inter;color:var(--aq);margin:0 0 12px}
+h1{font-size:clamp(36px,8vw,56px)}
+h2{font-size:clamp(30px,6.4vw,42px);outline:none}
+.sub{color:var(--mute);margin:14px 0 0;max-width:46ch}
+.body{margin-top:28px;display:grid;gap:12px}
+.foot{margin-top:auto;padding-top:28px;display:grid;gap:12px}
+.pop{--face:var(--ink);--edge:var(--aq);position:relative;border:0;border-radius:0;background:var(--face);color:#0b0b0c;font:700 17px Sora,sans-serif;min-height:58px;padding:0 24px;cursor:pointer;box-shadow:5px 5px 0 var(--edge);transition:transform .08s,box-shadow .08s;display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 5px)}
+.pop:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--edge)}
+.pop .arr{font-size:22px}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 0;justify-self:start;font-size:14px}
+:focus-visible{outline:2px solid var(--aq);outline-offset:3px}
+.tile{position:relative;display:block;cursor:pointer}
+.tile input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.tile .t{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:16px 18px;background:var(--s1);border:1px solid var(--line);transition:transform .12s,box-shadow .12s,border-color .12s}
+.tile .t b{font:700 17px Sora,sans-serif;letter-spacing:-.01em}
+.tile .t em{font-style:normal;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tile .t span{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.tile input:checked+.t{border-color:var(--aq);box-shadow:5px 5px 0 var(--aqd);transform:translate(-2px,-2px)}
+.tile input:focus-visible+.t{outline:2px solid var(--aq);outline-offset:3px}
+.stepper{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;margin-top:36px}
+.sq{--face:var(--s2);--edge:var(--aqd);width:64px;height:64px;padding:0;justify-content:center;color:var(--ink);font-size:30px;width:64px}
+.sq:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+.big{font:800 clamp(110px,30vw,168px)/1 Sora,sans-serif;text-align:center;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.bigL{text-align:center;color:var(--mute);margin-top:6px}
+.field{display:block}
+.field small{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.field input,.field textarea{width:100%;background:transparent;border:0;border-bottom:2px solid var(--line);color:var(--ink);font:600 22px Inter,sans-serif;padding:8px 0 10px;border-radius:0;outline:none}
+.field textarea{font:500 17px Inter,sans-serif;resize:none;min-height:56px}
+.field input:focus,.field textarea:focus{border-bottom-color:var(--aq)}
+.field input::placeholder,.field textarea::placeholder{color:#4a4a50}
+.field [aria-invalid=true]{border-bottom-color:var(--err)}
+.ph{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:end}
+.ph span{font:600 22px Inter;color:var(--mute);padding-bottom:12px}
+.err{color:var(--err);font-size:14px;margin:6px 0 0;min-height:21px}
+.ok{color:var(--aq);font-size:14px;margin:6px 0 0;min-height:21px}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.day .t{display:grid;justify-items:center;padding:10px 2px;gap:0;grid-template-columns:1fr}
+.day .t span{grid-column:auto;font-size:13px}
+.day .t b{font-size:22px;line-height:1.2}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:20px}
+.lbl{font-size:13px;color:var(--mute);margin:22px 0 8px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid var(--line);margin-top:10px;cursor:pointer}
+.sw input{appearance:none;width:52px;height:30px;background:var(--s2);border:1px solid var(--line);position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;background:var(--mute);transition:transform .2s,background .2s}
+.sw input:checked{background:var(--aqd)}.sw input:checked::after{transform:translateX(22px);background:var(--ink)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.rev{display:grid;gap:0;margin-top:22px;border-top:1px solid var(--line)}
+.rev div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rev div span:first-child{color:var(--mute)}
+.rev div span:last-child{text-align:right;font-weight:500}
+.rev button{background:none;border:0;color:var(--aq);cursor:pointer;padding:0;font-size:14px;margin-left:8px}
+.slide{position:relative;height:66px;background:var(--s1);border:1px solid var(--line);user-select:none;-webkit-user-select:none;touch-action:none;margin-right:5px}
+.slide .fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#0f3a4a,var(--aqd))}
+.slide .txt{position:absolute;inset:0;display:grid;place-items:center;font:700 16px Sora,sans-serif;color:var(--mute);padding-left:60px;pointer-events:none}
+.knob{position:absolute;left:4px;top:4px;width:56px;height:56px;border:0;border-radius:0;background:var(--ink);color:#0b0b0c;box-shadow:5px 5px 0 var(--aq);cursor:grab;display:grid;place-items:center;font:800 24px Sora;touch-action:none;z-index:1}
+.knob:active{cursor:grabbing}
+.slide.nudge .knob{animation:nudge .6s ease}
+@keyframes nudge{30%{transform:translateX(26px)}60%{transform:translateX(0)}80%{transform:translateX(10px)}}
+.slide.busy .txt{color:var(--ink)}
+.formErr{color:var(--err);font-size:14px;min-height:21px;margin:0}
+.done h2{font-size:clamp(40px,9vw,60px)}
+.tick{width:72px;height:72px;background:var(--aq);display:grid;place-items:center;box-shadow:6px 6px 0 var(--aqd);margin-bottom:28px;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+.steps{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:14px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;color:var(--mute)}
+.steps li::before{content:counter(s);width:30px;height:30px;border:1px solid var(--line);display:grid;place-items:center;font:700 14px Sora;color:var(--ink)}
+/* the visit pass */
+.side{position:sticky;top:0;height:100svh;display:grid;place-items:center;padding:20px 0}
+.pass{position:relative;width:100%;aspect-ratio:1.586;min-height:220px;padding:20px 22px;display:grid;grid-template-rows:auto 1fr auto auto;gap:10px;overflow:hidden;border:1px solid #ffffff1a;
+ background:radial-gradient(120% 90% at 100% 0%,#4fd3ff33,transparent 55%),repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 34px),repeating-linear-gradient(90deg,#ffffff07 0 1px,transparent 1px 34px),linear-gradient(145deg,#1b252b,#0c1013 55%,#132630);
+ box-shadow:0 30px 60px -30px #000,8px 8px 0 #0f3a4a}
+.pass::after{content:"";position:absolute;inset:-50% auto -50% -60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff1f,transparent);transform:rotate(12deg) translateX(-100%);pointer-events:none}
+.pass.shine::after{animation:shine .9s ease}
+@keyframes shine{to{transform:rotate(12deg) translateX(520%)}}
+.pTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pTop small{font-size:13px;color:var(--mute)}
+.pAmt{align-self:center;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pAmt b{font:800 clamp(30px,8vw,40px) Sora;letter-spacing:-.03em}
+.pAmt span{font-size:13px;color:var(--aq)}
+.pGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pGrid small,.pBot small{display:block;font-size:13px;color:var(--mute);line-height:1.2}
+.pGrid b,.pBot b{display:block;font-size:14px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pBot{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.pName{font:700 16px Sora;letter-spacing:.06em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pName.empty{color:#55555c}
+.stamp{position:absolute;right:18px;top:26%;transform:rotate(-10deg);border:2px solid var(--aq);color:var(--aq);font:800 15px Sora;letter-spacing:.12em;padding:4px 10px;text-transform:uppercase;animation:stamp .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes stamp{from{transform:rotate(-10deg) scale(2);opacity:0}}
+.inline{display:none;margin:28px 5px 0 0}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,560px)}.side{display:none}.inline{display:block}}
+@media(max-width:380px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<main class="card" id="main">
-  <form id="form" novalidate>
-    <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10h14v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#fff"/><path d="M5 10V5a2 2 0 0 1 4 0" stroke="#fff" stroke-width="2" fill="none"/></svg></span>CoreBath</div>
-    <h1>Book your site visit</h1>
-    <p class="lede">We measure, check your plumbing and waterproofing, and give you a written fixed quote. Bengaluru only.</p>
+<div class="app">
+<div class="col">
+  <header class="top">
+    <button class="icon" id="back" type="button" aria-label="Back" hidden><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3L5 9l6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+    <span class="count" id="count"></span>
+  </header>
 
-    <fieldset>
-      <legend>Your bathrooms</legend>
-      <label class="f" id="nLbl">How many bathrooms?</label>
-      <div class="step" role="group" aria-labelledby="nLbl"><button type="button" id="minus" aria-label="One fewer">−</button><output id="n" aria-live="polite">1</output><button type="button" id="plus" aria-label="One more">+</button></div>
-      <label class="f">Package you are leaning towards <small>(you can change your mind at the visit)</small></label>
-      <div class="chips" id="pkg"></div>
-    </fieldset>
+  <form class="stage" id="form" novalidate>
+    <section class="q" data-s="intro">
+      <p class="wm">Core<span>Bath</span></p>
+      <h1 style="margin-top:20px">a new bathroom starts with one visit.</h1>
+      <p class="sub">We measure, check your plumbing and waterproofing, and hand you a fixed quote. ₹999, paid at the visit. Bengaluru only.</p>
+      <div class="inline" data-pass></div>
+      <div class="foot"><button class="pop" type="button" data-next>book a site visit <span class="arr">→</span></button><p class="sub" style="margin:0;font-size:14px">Takes about a minute. Nothing to pay now.</p></div>
+    </section>
 
-    <fieldset>
-      <legend>Where we are coming</legend>
-      <label class="f" for="soc">Flat or house number, and society name</label>
-      <input type="text" id="soc" autocomplete="address-line1" maxlength="160" placeholder="Flat 402, Palm Meadows"><p class="err" id="socErr"></p>
-      <div class="two">
-        <div><label class="f" for="area">Neighbourhood</label><input type="text" id="area" maxlength="80" placeholder="Whitefield"><p class="err" id="areaErr"></p></div>
-        <div><label class="f" for="pin">PIN code</label><input type="text" id="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="560066"><p class="err" id="pinErr"></p></div>
+    <section class="q" data-s="baths">
+      <h2 tabindex="-1">how many bathrooms are we redoing?</h2>
+      <div class="stepper"><button class="pop sq" type="button" id="minus" aria-label="One fewer">−</button><div><div class="big" id="n" aria-live="polite">1</div><div class="bigL" id="nL">bathroom</div></div><button class="pop sq" type="button" id="plus" aria-label="One more">+</button></div>
+      <div class="foot"><button class="pop" type="button" data-next>continue <span class="arr">→</span></button></div>
+    </section>
+
+    <section class="q" data-s="pkg">
+      <h2 tabindex="-1">which package are you leaning towards?</h2>
+      <p class="sub">Fixed prices for a standard bathroom of about 40 sq ft. You can change your mind at the visit.</p>
+      <div class="body" id="pkgs"></div>
+      <div class="foot"><button class="pop" type="button" data-next>continue <span class="arr">→</span></button></div>
+    </section>
+
+    <section class="q" data-s="where">
+      <h2 tabindex="-1">where's the bathroom?</h2>
+      <div class="body" style="gap:18px">
+        <div class="two">
+          <label class="field"><small>neighbourhood</small><input id="area" maxlength="80" placeholder="Whitefield" autocomplete="address-level3"></label>
+          <label class="field"><small>pin code</small><input id="pin" inputmode="numeric" maxlength="6" placeholder="560066" autocomplete="postal-code"></label>
+        </div>
+        <p class="err" id="whereErr" aria-live="polite" style="margin-top:-12px"></p>
+        <label class="field"><small>flat or house number, and society</small><input id="soc" maxlength="160" placeholder="Flat 402, Palm Meadows" autocomplete="address-line1"></label>
+        <label class="field"><small>gate pass or society rules (optional)</small><textarea id="access" maxlength="300" rows="2" placeholder="Work only 10 am to 6 pm on weekdays"></textarea></label>
       </div>
-      <label class="f" for="access">Access or society rules <small>(optional)</small></label>
-      <textarea id="access" maxlength="300" placeholder="Visitor pass at gate, work only 10 am to 6 pm on weekdays"></textarea>
-    </fieldset>
+      <div class="foot"><button class="pop" type="button" data-next>continue <span class="arr">→</span></button></div>
+    </section>
 
-    <fieldset>
-      <legend>When suits you</legend>
-      <div class="days" id="days"></div><p class="err" id="dayErr"></p>
-      <label class="f">Time</label>
-      <div class="chips" id="slots"></div><p class="err" id="slotErr"></p>
-      <p class="fine" style="text-align:left">This is your preferred time. We call to confirm it.</p>
-    </fieldset>
+    <section class="q" data-s="when">
+      <h2 tabindex="-1">when should we come?</h2>
+      <p class="sub">Pick what suits you. We call to confirm.</p>
+      <p class="lbl">day</p>
+      <div class="days" id="days"></div>
+      <p class="lbl">time</p>
+      <div class="slots" id="slots" style="margin-top:0"></div>
+      <p class="err" id="whenErr" aria-live="polite"></p>
+      <div class="foot"><button class="pop" type="button" data-next>continue <span class="arr">→</span></button></div>
+    </section>
 
-    <fieldset>
-      <legend>Your details</legend>
-      <label class="f" for="name">Name</label>
-      <input type="text" id="name" autocomplete="name" maxlength="80"><p class="err" id="nameErr"></p>
-      <label class="f" for="phone">Mobile number</label>
-      <div class="tel"><span>+91</span><input type="tel" id="phone" inputmode="numeric" maxlength="10" autocomplete="tel-national"></div><p class="err" id="phoneErr"></p>
-      <label class="check"><input type="checkbox" id="wa" checked> Send me updates on WhatsApp</label>
-      <div class="hp" aria-hidden="true"><label for="company">Company</label><input type="text" id="company" tabindex="-1" autocomplete="off"></div>
-    </fieldset>
+    <section class="q" data-s="you">
+      <h2 tabindex="-1">who should we call?</h2>
+      <div class="body" style="gap:18px">
+        <label class="field"><small>your name</small><input id="name" maxlength="80" placeholder="Priya Raman" autocomplete="name"></label>
+        <label class="field"><small>mobile number</small><span class="ph"><span>+91</span><input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="98765 43210" autocomplete="tel-national"></span></label>
+        <p class="err" id="youErr" aria-live="polite" style="margin-top:-12px"></p>
+        <label class="sw"><span>Send me updates on WhatsApp</span><input type="checkbox" id="wa" checked></label>
+        <div class="hp" aria-hidden="true"><label>Company <input id="company" tabindex="-1" autocomplete="off"></label></div>
+      </div>
+      <div class="foot"><button class="pop" type="button" data-next>review <span class="arr">→</span></button></div>
+    </section>
 
-    <fieldset>
-      <legend>Payment</legend>
-      <div class="fee"><b>Site visit fee, paid at the visit</b><em>₹999</em><span>Nothing to pay now. Pay our engineer by UPI or cash when they arrive.</span></div>
-      <button class="cta" id="go" type="submit">Book site visit</button>
-      <p class="formErr" id="formErr" role="alert" hidden></p>
-      <p class="fine">The ₹999 is adjusted in full against your project if you book within 15 days.</p>
-    </fieldset>
+    <section class="q" data-s="review">
+      <h2 tabindex="-1">all good? slide to book.</h2>
+      <div class="inline" data-pass></div>
+      <div class="rev" id="rev"></div>
+      <div class="foot">
+        <p class="formErr" id="formErr" role="alert"></p>
+        <div class="slide" id="slide"><div class="fill" id="fill"></div><span class="txt" id="slideTxt">slide to book your visit</span><button class="knob" type="button" id="knob" aria-label="Book site visit">→</button></div>
+        <p class="sub" style="margin:0;font-size:14px">₹999 is paid at the visit and comes off your project if you book within 15 days.</p>
+      </div>
+    </section>
+
+    <section class="q done" data-s="done">
+      <div class="tick"><svg width="34" height="34" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3L14 5.5" stroke="#0b0b0c" stroke-width="2.4" fill="none"/></svg></div>
+      <h2 tabindex="-1">you're booked.</h2>
+      <p class="sub" id="doneSub"></p>
+      <div class="inline" data-pass></div>
+      <ol class="steps">
+        <li>We call you to confirm the day and time.</li>
+        <li>Our engineer measures and inspects. You pay ₹999 then, by UPI or cash.</li>
+        <li>You get a written fixed quote, valid for 15 days.</li>
+      </ol>
+      <p class="sub" style="font-size:14px">Need a change? Email support@corebath.in with your booking number.</p>
+    </section>
   </form>
-
-  <section class="done" id="done" hidden aria-live="polite">
-    <div class="tick"><svg width="28" height="28" viewBox="0 0 18 18"><path d="M4.5 9.5l3 3L14 6" stroke="#fff" stroke-width="2.2" fill="none"/></svg></div>
-    <h2 id="doneTitle" tabindex="-1">Your site visit is booked.</h2>
-    <p id="doneSub"></p>
-    <div id="doneRows"></div>
-    <ol class="next">
-      <li>We call you to confirm the day and time.</li>
-      <li>Our engineer measures, checks plumbing points and existing waterproofing, and goes through the packages with you. You pay the ₹999 visit fee then.</li>
-      <li>You get a written fixed quote, valid for 15 days.</li>
-    </ol>
-    <p class="fine" style="text-align:left;margin-top:18px">Need to change something? Email support@corebath.in with your booking number.</p>
-  </section>
-</main>
-
-<aside class="card slip" aria-label="Visit summary">
-  <div class="slipTop"><h2>Site visit</h2><p id="slipWhen"></p></div>
-  <div class="slipBody">
-    <div id="slipRows"></div>
-    <div class="row tot"><span>Pay at the visit</span><span>₹999</span></div>
-    <ul class="inc"><li>Measurement of every bathroom</li><li>Plumbing points and existing waterproofing checked</li><li>Packages explained with samples</li><li>Written fixed quote, valid 15 days</li></ul>
-    <p class="adj">Book your renovation within 15 days and the full ₹999 comes off your first payment.</p>
-  </div>
-</aside>
 </div>
-<div class="bar" id="bar"><div><div style="font-size:13px;color:var(--mute)">Site visit, pay at visit</div><strong>₹999</strong></div><a href="#go" id="barGo">Book visit</a></div>
+<aside class="side" aria-label="Your visit pass"><div data-pass style="width:100%"></div></aside>
+</div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const API=document.documentElement.dataset.api||'';
-const PKG=[['essential','Core Essential','₹1,45,000'],['signature','Core Signature','₹2,20,000'],['luxe','Core Luxe','from ₹3,00,000'],['unsure','Not sure yet','']];
-const SLOTS=['10 am – 12 pm','12 – 2 pm','3 – 5 pm','5 – 7 pm'];
-const S={n:1,pkg:'unsure',day:null,slot:null};
+const STEPS=['intro','baths','pkg','where','when','you','review','done'];
+const PKG=[['essential','Core Essential','₹1,45,000','Cera fixtures, Somany ceramic tiles to 8 ft'],['signature','Core Signature','₹2,20,000','Jaquar fixtures, large-format tile, concealed cistern'],['luxe','Core Luxe','from ₹3,00,000','Grohe fixtures, custom vanity, glass enclosure'],['unsure','Not sure yet','','We walk you through all three at the visit']];
+const SLOTS=[['10 am – 12 pm','morning'],['12 – 2 pm','midday'],['3 – 5 pm','afternoon'],['5 – 7 pm','evening']];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
 const today=new Date();
-const DAYS=Array.from({length:7},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()+i+1));
+const DAYS=Array.from({length:10},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()+i+1));
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const dLong=d=>d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+const dShort=d=>d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
 
-$('pkg').innerHTML=PKG.map(p=>`<label class="chip"><input type="radio" name="pkg" value="${p[0]}" ${p[0]===S.pkg?'checked':''}><span>${p[1]}${p[2]?`<small>${p[2]}</small>`:''}</span></label>`).join('');
-$('days').innerHTML=DAYS.map((d,i)=>`<label class="chip"><input type="radio" name="day" value="${i}" aria-label="${dLong(d)}"><span>${d.toLocaleDateString('en-IN',{weekday:'short'})}<small>${d.getDate()} ${d.toLocaleDateString('en-IN',{month:'short'})}</small></span></label>`).join('');
-$('slots').innerHTML=SLOTS.map(s=>`<label class="chip"><input type="radio" name="slot" value="${s}"><span>${s}</span></label>`).join('');
+const S={step:0,n:1,pkg:'unsure',area:'',pin:'',soc:'',access:'',day:null,slot:null,name:'',phone:'',wa:true,ref:''};
+const KEY='corebath-visit-draft';
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.v===1){Object.assign(S,d.s,{step:0,ref:''});if(S.day&&!DAYS.some(x=>iso(x)===S.day))S.day=null}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:1,s:{...S,step:0}}))}catch(e){}};
 
-const when=()=>S.day==null?'Pick a day':`${dLong(DAYS[S.day])}${S.slot?', '+S.slot:''}`;
-function summary(){
-  return [['Bathrooms',String(S.n)],['Interested in',PKG.find(x=>x[0]===S.pkg)[1]],['Where',[$('soc').value.trim(),$('area').value.trim()].filter(Boolean).join(', ')||'Not filled in yet'],['Preferred',when()],['Payment','₹999 at the visit']];
-}
-const rows=a=>a.map(r=>`<div class="row"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('');
-function render(){
-  $('n').textContent=S.n;$('minus').disabled=S.n<=1;$('plus').disabled=S.n>=6;
-  $('slipWhen').textContent=when();
-  $('slipRows').innerHTML=rows(summary());
-}
+/* build choices */
+$('pkgs').innerHTML=PKG.map(p=>`<label class="tile"><input type="radio" name="pkg" value="${p[0]}"><span class="t"><b>${p[1]}</b><em>${p[2]}</em><span>${p[3]}</span></span></label>`).join('');
+$('days').innerHTML=DAYS.map(d=>`<label class="tile day"><input type="radio" name="day" value="${iso(d)}" aria-label="${dShort(d)}"><span class="t"><span>${d.toLocaleDateString('en-IN',{weekday:'short'}).toLowerCase()}</span><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-IN',{month:'short'}).toLowerCase()}</span></span></label>`).join('');
+$('slots').innerHTML=SLOTS.map(s=>`<label class="tile"><input type="radio" name="slot" value="${s[0]}"><span class="t"><b>${s[1]}</b><span>${s[0]}</span></span></label>`).join('');
+const fill=()=>{
+  for(const r of document.querySelectorAll('input[name=pkg]'))r.checked=r.value===S.pkg;
+  for(const r of document.querySelectorAll('input[name=day]'))r.checked=r.value===S.day;
+  for(const r of document.querySelectorAll('input[name=slot]'))r.checked=r.value===S.slot;
+  for(const k of ['area','pin','soc','access','name','phone'])$(k).value=S[k];
+  $('wa').checked=S.wa;
+};
 
-$('minus').onclick=()=>{if(S.n>1){S.n--;render()}};
-$('plus').onclick=()=>{if(S.n<6){S.n++;render()}};
-$('form').addEventListener('change',e=>{const t=e.target;if(t.name==='pkg')S.pkg=t.value;if(t.name==='day'){S.day=+t.value;$('dayErr').textContent=''}if(t.name==='slot'){S.slot=t.value;$('slotErr').textContent=''}render()});
-$('form').addEventListener('input',e=>{if(e.target.id==='phone'||e.target.id==='pin')e.target.value=e.target.value.replace(/\D/g,'');if(e.target.getAttribute('aria-invalid')==='true')check(false);render()});
-
-function check(show=true){
-  const errs=[];
-  const set=(id,msg)=>{const el=$(id);if(el.tagName==='INPUT')el.setAttribute('aria-invalid',msg?'true':'false');if(show||!msg)$(id+'Err').textContent=msg;if(msg)errs.push(id)};
-  set('soc',$('soc').value.trim().length<3?'Please add your flat or house number and society.':'');
-  set('area',$('area').value.trim().length<2?'Please add your neighbourhood.':'');
-  const pin=$('pin').value;
-  set('pin',!/^\d{6}$/.test(pin)?'Enter a 6-digit PIN code.':(!pin.startsWith('56')?'We serve Bengaluru only. Check the PIN code.':''));
-  if(show){$('dayErr').textContent=S.day==null?'Pick a day.':'';$('slotErr').textContent=S.slot?'':'Pick a time.';}
-  if(S.day==null)errs.push('days');if(!S.slot)errs.push('slots');
-  set('name',$('name').value.trim().length<2?'Please add your name.':'');
-  set('phone',/^[6-9]\d{9}$/.test($('phone').value)?'':'Enter a 10-digit mobile number.');
-  return errs;
-}
-
-function showDone(ref){
-  $('doneSub').textContent=`Booking ${ref}. Pay ₹999 to our engineer at the visit.`;
-  $('doneRows').innerHTML=rows([['Name',$('name').value.trim()],['Mobile','+91 '+$('phone').value],...summary()]);
-  $('form').hidden=true;$('done').hidden=false;$('bar').hidden=true;
-  $('main').scrollIntoView({block:'start'});$('doneTitle').focus();
+/* the pass */
+const dayObj=()=>DAYS.find(d=>iso(d)===S.day);
+const pkgName=()=>PKG.find(p=>p[0]===S.pkg)[1];
+let lastPass='';
+function pass(){
+  const conf=S.step===7;
+  const when=S.day?`${dShort(dayObj())}${S.slot?', '+S.slot:''}`:'pick a day';
+  const where=S.area||S.pin?[S.area,S.pin].filter(Boolean).join(' '):'add your area';
+  const html=`<div class="pass">
+   <div class="pTop"><span class="wm">Core<span>Bath</span></span><small>site visit pass</small></div>
+   <div class="pAmt"><b>₹999</b><span>pay at the visit</span></div>
+   <div class="pGrid"><div><small>when</small><b>${esc(when)}</b></div><div><small>where</small><b>${esc(where)}</b></div></div>
+   <div class="pBot"><div style="min-width:0"><small>${conf&&S.ref?esc(S.ref):'member'}</small><div class="pName${S.name?'':' empty'}">${esc(S.name||'your name')}</div></div><div style="text-align:right;flex:none"><small>bathrooms</small><b>${S.n} · ${esc(pkgName().replace('Core ',''))}</b></div></div>
+   ${conf?'<div class="stamp">confirmed</div>':''}</div>`;
+  if(html===lastPass)return;
+  lastPass=html;
+  for(const el of document.querySelectorAll('[data-pass]')){el.innerHTML=html;const p=el.firstChild;requestAnimationFrame(()=>p.classList.add('shine'))}
 }
 
-let sending=false;
-$('form').addEventListener('submit',async e=>{
-  e.preventDefault();
-  if(sending)return;
-  $('formErr').hidden=true;
-  const errs=check();
-  if(errs.length){const el=$(errs[0]);(el.querySelector?.('input')||el).focus();return}
-  const b=$('go');sending=true;b.disabled=true;b.innerHTML='<span class="spin"></span>Booking';
-  const payload={bathrooms:S.n,package:S.pkg,address:$('soc').value.trim(),area:$('area').value.trim(),pin:$('pin').value,access:$('access').value.trim(),
-    date:iso(DAYS[S.day]),slot:S.slot,name:$('name').value.trim(),phone:$('phone').value,whatsapp:$('wa').checked,company:$('company').value};
+/* steps */
+function show(i,back=false){
+  S.step=i;const name=STEPS[i];
+  for(const q of document.querySelectorAll('.q')){const on=q.dataset.s===name;q.classList.toggle('on',on);q.classList.toggle('backIn',on&&back)}
+  const qn=i>=1&&i<=6;
+  $('back').hidden=!(i>=1&&i<=6);
+  $('count').textContent=qn?`${i}/6`:'';
+  $('bar').style.width=(i===7?100:qn?i/6*100:0)+'%';
+  if(name==='review')review();
+  pass();
+  const q=document.querySelector(`.q[data-s="${name}"]`);
+  const first=q.querySelector('h2,h1');
+  if(i>0)requestAnimationFrame(()=>{if(matchMedia('(pointer:fine)').matches&&q.querySelector('.field input'))q.querySelector('.field input').focus();else first?.focus()});
+  window.scrollTo(0,0);
+}
+const setErr=(id,msg,bad,fields)=>{const e=$(id);e.className='err';e.textContent=msg;for(const k of fields)$(k).setAttribute('aria-invalid',bad.includes(k)?'true':'false')};
+function valid(name){
+  if(name==='where'){
+    const bad=[];let msg='';
+    if(S.area.trim().length<2){bad.push('area');msg='Add your neighbourhood.'}
+    if(!/^\d{6}$/.test(S.pin)){bad.push('pin');msg=msg||'Enter a 6-digit PIN code.'}
+    else if(!S.pin.startsWith('56')){bad.push('pin');msg=msg||'We serve Bengaluru only. Check the PIN code.'}
+    if(S.soc.trim().length<3){bad.push('soc');msg=msg||'Add your flat or house number and society.'}
+    setErr('whereErr',msg,bad,['area','pin','soc']);if(bad.length)$(bad[0]).focus();return !bad.length;
+  }
+  if(name==='when'){const msg=!S.day?'Pick a day.':!S.slot?'Pick a time.':'';$('whenErr').textContent=msg;return !msg}
+  if(name==='you'){
+    const bad=[];let msg='';
+    if(S.name.trim().length<2){bad.push('name');msg='Add your name.'}
+    if(!/^[6-9]\d{9}$/.test(S.phone)){bad.push('phone');msg=msg||'Enter a 10-digit mobile number.'}
+    setErr('youErr',msg,bad,['name','phone']);if(bad.length)$(bad[0]).focus();return !bad.length;
+  }
+  return true;
+}
+function next(){if(!valid(STEPS[S.step]))return;save();show(Math.min(S.step+1,6))}
+document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',next));
+$('back').onclick=()=>show(Math.max(S.step-1,0),true);
+$('form').addEventListener('submit',e=>{e.preventDefault();if(S.step<6)next()});
+$('form').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='radio'&&e.target.type!=='checkbox'){e.preventDefault();next()}});
+
+/* inputs */
+function renderN(){$('n').textContent=S.n;$('nL').textContent=S.n>1?'bathrooms':'bathroom';$('minus').disabled=S.n<=1;$('plus').disabled=S.n>=6;pass()}
+$('minus').onclick=()=>{if(S.n>1){S.n--;renderN()}};
+$('plus').onclick=()=>{if(S.n<6){S.n++;renderN()}};
+$('form').addEventListener('change',e=>{const t=e.target;
+  if(t.name==='pkg')S.pkg=t.value;
+  if(t.name==='day'){S.day=t.value;$('whenErr').textContent=''}
+  if(t.name==='slot'){S.slot=t.value;$('whenErr').textContent=''}
+  if(t.id==='wa')S.wa=t.checked;
+  save();pass()});
+$('form').addEventListener('input',e=>{const t=e.target;
+  if(t.id==='phone'||t.id==='pin')t.value=t.value.replace(/\D/g,'');
+  if(['area','pin','soc','access','name','phone'].includes(t.id)){S[t.id]=t.value;t.setAttribute('aria-invalid','false')}
+  if(t.id==='pin'){const ok=/^56\d{4}$/.test(t.value);$('whereErr').className=ok?'ok':'err';$('whereErr').textContent=ok?'✓ Bengaluru, we cover this area':''}
+  save();pass()});
+
+function review(){
+  const rows=[['bathrooms',`${S.n} · ${pkgName()}`,2],['where',[S.soc,S.area,S.pin].filter(Boolean).join(', ')+(S.access?` (${S.access})`:''),3],['when',`${dShort(dayObj())}, ${S.slot}`,4],['name',S.name,5],['mobile','+91 '+S.phone,5],['visit fee','₹999 at the visit',0]];
+  $('rev').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><span>${esc(r[1])}${r[2]?`<button type="button" data-go="${r[2]}" aria-label="Edit ${r[0]}">edit</button>`:''}</span></div>`).join('');
+}
+$('rev').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(+b.dataset.go,true)});
+
+/* slide to book */
+const slide=$('slide'),knob=$('knob'),fillEl=$('fill');let drag=null,busy=false,moved=false;
+const maxX=()=>slide.clientWidth-knob.offsetWidth-8;
+const setX=x=>{knob.style.transform=`translateX(${x}px)`;fillEl.style.width=(x+knob.offsetWidth/2+4)+'px'};
+const reset=()=>{knob.style.transition='transform .25s';fillEl.style.transition='width .25s';setX(0);setTimeout(()=>{knob.style.transition=fillEl.style.transition=''},260)};
+knob.addEventListener('pointerdown',e=>{if(busy)return;drag={x0:e.clientX};moved=false;knob.setPointerCapture(e.pointerId)});
+knob.addEventListener('pointermove',e=>{if(!drag)return;const x=Math.max(0,Math.min(maxX(),e.clientX-drag.x0));if(x>4)moved=true;setX(x)});
+knob.addEventListener('pointerup',e=>{if(!drag)return;const x=Math.max(0,Math.min(maxX(),e.clientX-drag.x0));drag=null;
+  if(x>=maxX()*.85){setX(maxX());book()}else{reset();if(!moved){slide.classList.remove('nudge');void slide.offsetWidth;slide.classList.add('nudge');$('slideTxt').textContent='slide it all the way →'}}});
+knob.addEventListener('pointercancel',()=>{drag=null;reset()});
+knob.addEventListener('click',e=>{if(e.detail===0&&!busy){setX(maxX());book()}});
+
+async function book(){
+  if(busy)return;busy=true;slide.classList.add('busy');$('slideTxt').textContent='booking…';$('formErr').textContent='';
+  const payload={bathrooms:S.n,package:S.pkg,address:S.soc.trim(),area:S.area.trim(),pin:S.pin,access:S.access.trim(),date:S.day,slot:S.slot,name:S.name.trim(),phone:S.phone,whatsapp:S.wa,company:$('company').value};
   try{
     let ref;
     if(API){
@@ -247,18 +359,18 @@ $('form').addEventListener('submit',async e=>{
       const j=await r.json().catch(()=>({}));
       if(!r.ok||!j.ok)throw new Error(j.error||'');
       ref=j.ref;
-    }else{
-      await new Promise(r=>setTimeout(r,900));
-      ref='SV-DEMO';
-    }
-    showDone(ref);
+    }else{await new Promise(r=>setTimeout(r,900));ref='SV-DEMO'}
+    S.ref=ref;
+    $('doneSub').textContent=`Booking ${ref}. We'll call ${S.name.split(' ')[0]} on +91 ${S.phone} to confirm ${dShort(dayObj())}, ${S.slot}.`;
+    try{localStorage.removeItem(KEY)}catch(e){}
+    show(7);
   }catch(err){
     $('formErr').textContent=(err.message||'Your booking did not go through.')+' Please try again, or email support@corebath.in.';
-    $('formErr').hidden=false;
-  }finally{sending=false;b.disabled=false;b.textContent='Book site visit'}
-});
-$('barGo').onclick=e=>{e.preventDefault();$('go').scrollIntoView({block:'center'});$('go').focus()};
-render();
+    reset();$('slideTxt').textContent='slide to try again';
+  }finally{busy=false;slide.classList.remove('busy')}
+}
+
+fill();renderN();show(0);
 }
 </script>
 </body>

@@ -1,17 +1,10 @@
 // Cloudflare Pages Function: POST /api/book
 // 1. Checks the booking.
 // 2. Saves it as a row in the Google Sheet (through the Apps Script web app).
-// 3. Sends a WhatsApp template message from the business number to each sales number.
 //
 // Settings (Cloudflare Pages > Settings > Variables and Secrets):
 //   SHEET_WEBHOOK_URL   Apps Script web app URL (ends in /exec)
 //   SHEET_SECRET        same value as SHEET_SECRET in the Apps Script's Script properties
-//   WA_TOKEN            WhatsApp Cloud API permanent access token (secret)
-//   WA_PHONE_NUMBER_ID  phone number ID of the business number sending the message
-//   SALES_NUMBERS       comma-separated, country code first, no "+": 919800000001,919800000002
-//   WA_TEMPLATE         approved template name (default site_visit_booked)
-//   WA_TEMPLATE_LANG    template language code (default en)
-//   WA_API_VERSION      Graph API version (default v23.0)
 
 const PACKAGES = {
   essential: 'Core Essential',
@@ -113,54 +106,7 @@ async function saveToSheet(env, row) {
   }
 }
 
-// WhatsApp template values may not hold new lines, tabs or more than four spaces in a row.
-const waText = (s) => String(s).replace(/[\n\r\t]+/g, ' ').replace(/ {4,}/g, '   ').slice(0, 200) || '-';
-
-export function waMessages(env, row) {
-  const to = String(env.SALES_NUMBERS || '')
-    .split(',')
-    .map((n) => n.replace(/\D/g, ''))
-    .filter((n) => n.length >= 10);
-  const params = [
-    row.ref,
-    row.name,
-    row.mobile,
-    `${row.address}, ${row.area}, ${row.pin}` + (row.access ? ` (${row.access})` : ''),
-    `${row.date}, ${row.slot}`,
-    `${row.bathrooms} bathroom${row.bathrooms > 1 ? 's' : ''}, ${row.package}`,
-  ].map((t) => ({ type: 'text', text: waText(t) }));
-  return to.map((n) => ({
-    messaging_product: 'whatsapp',
-    to: n,
-    type: 'template',
-    template: {
-      name: env.WA_TEMPLATE || 'site_visit_booked',
-      language: { code: env.WA_TEMPLATE_LANG || 'en' },
-      components: [{ type: 'body', parameters: params }],
-    },
-  }));
-}
-
-async function notifySales(env, row) {
-  if (!env.WA_TOKEN || !env.WA_PHONE_NUMBER_ID) {
-    console.log('WhatsApp not set up: WA_TOKEN or WA_PHONE_NUMBER_ID missing');
-    return;
-  }
-  const url = `https://graph.facebook.com/${env.WA_API_VERSION || 'v23.0'}/${env.WA_PHONE_NUMBER_ID}/messages`;
-  const results = await Promise.allSettled(
-    waMessages(env, row).map(async (msg) => {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + env.WA_TOKEN, 'Content-Type': 'application/json' },
-        body: JSON.stringify(msg),
-      });
-      if (!res.ok) throw new Error(`WhatsApp to ${msg.to.slice(-4)} failed: ${res.status} ${await res.text()}`);
-    }),
-  );
-  for (const r of results) if (r.status === 'rejected') console.log(r.reason.message);
-}
-
-export async function onRequestPost({ request, env, waitUntil }) {
+export async function onRequestPost({ request, env }) {
   if (!env.SHEET_WEBHOOK_URL || !env.SHEET_SECRET) {
     console.log('Sheet not set up: SHEET_WEBHOOK_URL or SHEET_SECRET missing');
     return json({ ok: false, error: 'Booking is not open yet.' }, 503);
@@ -188,11 +134,6 @@ export async function onRequestPost({ request, env, waitUntil }) {
     console.log(e.message);
     return json({ ok: false, error: 'Your booking did not go through.' }, 502);
   }
-
-  // The booking is saved; the WhatsApp alert carries on after the reply is sent.
-  const alert = notifySales(env, row).catch((e) => console.log('WhatsApp error: ' + e.message));
-  if (typeof waitUntil === 'function') waitUntil(alert);
-  else await alert;
 
   return json({ ok: true, ref: row.ref });
 }
