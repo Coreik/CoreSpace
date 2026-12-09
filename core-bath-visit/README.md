@@ -4,12 +4,13 @@ A booking link you send to clients. It's a dark, one-question-per-screen flow: b
 
 Each booking is saved as a new row in the **Site Visits** tab of your Google Sheet. Nothing else is sent anywhere. The client pays the ₹999 visit fee to your engineer at the visit (UPI or cash). There is no online payment.
 
-It runs on Cloudflare Pages, which is free for this.
+It runs on Cloudflare Workers, which is free for this.
 
 ```
 core-bath-visit/
   public/index.html        the booking page clients see
-  functions/api/book.js    runs on Cloudflare: checks the booking and saves it to the sheet
+  src/worker.js            runs on Cloudflare: serves the page and sends bookings to the function below
+  functions/api/book.js    checks the booking and saves it to the sheet
   apps-script/Code.gs      runs in Google: writes the row into your sheet
   wrangler.toml            Cloudflare settings
 ```
@@ -45,27 +46,29 @@ To use a different sheet later, add a script property `SHEET_ID` with that sheet
 
 ---
 
-## 2. Cloudflare Pages (about 10 minutes)
+## 2. Cloudflare Workers (about 10 minutes)
 
-1. Sign in at <https://dash.cloudflare.com> → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**, and pick the `coreik/corespace` repository.
-2. Build settings:
-   - Production branch: the branch holding this folder (merge it into `main` first if you'd like `main` to be live).
-   - Framework preset: **None**
+1. Sign in at <https://dash.cloudflare.com> → **Workers & Pages** → **Create** → **Import a repository**, connect GitHub and pick `coreik/corespace`.
+2. On **Create and deploy**:
+   - Project name: `corebath-visit` (it must match `name` in `wrangler.toml`)
    - Build command: leave empty
-   - Build output directory: `public`
-   - Root directory (advanced): `core-bath-visit`
-3. Click **Save and Deploy**. You get a link like `https://corebath-visit.pages.dev`.
-4. Open the project → **Settings → Variables and Secrets**, and add these two for **Production**:
+   - Deploy command: `npx wrangler deploy` (the default)
+   - Under **Advanced settings**, set **Path** (root directory) to `core-bath-visit`
+3. Click **Deploy**. You get a link like `https://corebath-visit.<your-subdomain>.workers.dev`.
+4. Open the Worker → **Settings → Variables and Secrets** → **Add**, and add these two:
 
    | Name | Type | Value |
    |---|---|---|
    | `SHEET_WEBHOOK_URL` | Text | Web app URL from step 1 |
    | `SHEET_SECRET` | Secret | the code the `setup` log printed |
 
-5. Go to **Deployments** and **Retry deployment** on the latest one, so the settings take effect.
-6. **Your own address (optional):** **Custom domains → Set up a domain**, for example `visit.corebath.in`. If corebath.in's DNS isn't on Cloudflare, Cloudflare shows you a CNAME record to add wherever your DNS is managed.
+   Click **Deploy** to save them. They take effect straight away.
+5. Cloudflare builds from the repository's production branch (`main` unless you change it under **Settings → Build → Branch control**). This folder has to be on that branch.
+6. **Your own address (optional):** **Settings → Domains & Routes → Add → Custom domain**, for example `visit.corebath.in`. This needs corebath.in's DNS on Cloudflare. If it isn't, use the `workers.dev` link.
 
 Until both settings are added, the page tells clients "Booking is not open yet" rather than losing bookings.
+
+The same folder also works on Cloudflare Pages (output directory `public`, root directory `core-bath-visit`), which uses `functions/api/book.js` directly.
 
 ---
 
@@ -73,7 +76,7 @@ Until both settings are added, the page tells clients "Booking is not open yet" 
 
 1. Open your link on your phone, go through the steps and slide to book.
 2. Check for a new row in **Site Visits**.
-3. If the page says the booking didn't go through, open the Cloudflare project → **Functions** (or **Logs**) and try again. A line starting `Sheet said …` means `SHEET_WEBHOOK_URL` is wrong, or `SHEET_SECRET` doesn't match the code the `setup` log printed (run **setup** again to see it).
+3. If the page says the booking didn't go through, open the Worker → **Observability** (or **Logs**) and try again. A line starting `Sheet said …` means `SHEET_WEBHOOK_URL` is wrong, or `SHEET_SECRET` doesn't match the code the `setup` log printed (run **setup** again to see it).
 
 Then send clients the link, for example in your Instagram bio, WhatsApp replies and ads.
 
