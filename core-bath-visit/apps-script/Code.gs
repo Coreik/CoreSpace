@@ -8,6 +8,10 @@
  *      The log shows the SHEET_SECRET to paste into Cloudflare.
  *   3. Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone.
  *      Copy the Web app URL into Cloudflare as SHEET_WEBHOOK_URL.
+ *
+ * Each booking is also emailed to you (see alert below). After changing this file, use
+ * Deploy > Manage deployments > edit (pencil) > Version: New version > Deploy, so the
+ * Web app URL stays the same.
  */
 
 // The CoreBath Site Visits sheet. A SHEET_ID script property, if set, takes its place.
@@ -43,7 +47,38 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+  alert(r);
   return reply({ ok: true });
+}
+
+// Emails each new booking to ALERT_EMAIL (a script property; several addresses can be
+// separated by commas) or, if that isn't set, to the Google account that owns this script.
+// A failed email never stops the booking from being saved.
+function alert(r) {
+  try {
+    const to = PropertiesService.getScriptProperties().getProperty('ALERT_EMAIL') || Session.getEffectiveUser().getEmail();
+    if (!to) return;
+    const lines = [
+      'New site visit booking: ' + r.ref,
+      '',
+      'Name: ' + r.name,
+      'Mobile: ' + r.mobile + (r.whatsapp ? ' (WhatsApp updates: yes)' : ''),
+      'Visit: ' + r.date + ', ' + r.slot,
+      'Address: ' + r.address + ', ' + r.area + ' ' + r.pin,
+      'Access notes: ' + (r.access || '-'),
+      'Bathrooms: ' + r.bathrooms + ' | Package: ' + r.package,
+      'Payment: ' + r.payment,
+      '',
+      'Sheet: ' + book().getUrl(),
+    ];
+    MailApp.sendEmail({
+      to: to,
+      subject: 'New site visit: ' + r.name + ', ' + r.date + ' ' + r.slot,
+      body: lines.join('\n'),
+    });
+  } catch (err) {
+    console.error('Alert email failed: ' + err);
+  }
 }
 
 function book() {
@@ -90,6 +125,7 @@ function setup() {
   const sheet = tab(book());
   Logger.log('Sheet OK: ' + sheet.getParent().getName() + ' > ' + sheet.getName());
   Logger.log('SHEET_SECRET for Cloudflare: ' + secret);
+  Logger.log('Booking alerts go to: ' + (props.getProperty('ALERT_EMAIL') || Session.getEffectiveUser().getEmail()));
   Logger.log('Next: Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone), then copy the Web app URL.');
 }
 
