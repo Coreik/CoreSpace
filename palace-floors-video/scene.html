@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: #000; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// ---------------------------------------------------------------
+// "Palace floors of India" — 10 s explainer-style animation.
+// draw(t) renders the frame at time t (seconds). Deterministic.
+// ---------------------------------------------------------------
+const W = 1920, H = 1080;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+const C = {
+  paper: '#EFE6D4', paper2: '#E9D6BA', paper3: '#E4DCCB', ink: '#1C1A17',
+  yellow: '#F4D23C', red: '#A8322D', carnelian: '#B5452B', lapis: '#2B4C8C',
+  jade: '#3C7D5A', jasper: '#C9A227', onyx: '#26221F', marble: '#F7F4EE',
+  sand: '#B5543A', sandLight: '#E7C9A4', grey: '#8B857B'
+};
+const HEAD = '"Inter Display", "Inter", sans-serif';
+const SERIF = '"Liberation Serif", "DejaVu Serif", serif';
+const MONO = '"JetBrains Mono", monospace';
+
+// ---------- helpers ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = x => 1 - Math.pow(1 - x, 3);
+const eInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eBack = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const lerp = (a, b, x) => a + (b - a) * x;
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+// ---------- prerendered textures ----------
+function paperTexture(base, seed) {
+  const c = makeCanvas(W, H), g = c.getContext('2d'), r = rng(seed);
+  g.fillStyle = base; g.fillRect(0, 0, W, H);
+  // blotches
+  for (let i = 0; i < 60; i++) {
+    const x = r() * W, y = r() * H, rad = 80 + r() * 260;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    const a = 0.025 + r() * 0.035;
+    gr.addColorStop(0, r() > .5 ? `rgba(120,90,50,${a})` : `rgba(255,255,255,${a})`);
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  // fibres
+  g.lineWidth = 1;
+  for (let i = 0; i < 900; i++) {
+    const x = r() * W, y = r() * H, l = 4 + r() * 16, a = r() * Math.PI;
+    g.strokeStyle = `rgba(90,70,40,${0.04 + r() * 0.06})`;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+  }
+  // speckle
+  const id = g.getImageData(0, 0, W, H), d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (r() - .5) * 14;
+    d[i] += n; d[i + 1] += n; d[i + 2] += n;
+  }
+  g.putImageData(id, 0, 0);
+  return c;
+}
+
+const grains = [];
+function makeGrain(seed) {
+  const c = makeCanvas(W / 2, H / 2), g = c.getContext('2d'), r = rng(seed);
+  const id = g.createImageData(W / 2, H / 2), d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = 128 + (r() - .5) * 90;
+    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+  }
+  g.putImageData(id, 0, 0);
+  return c;
+}
+
+function marbleTexture(w, h, seed) {
+  const c = makeCanvas(w, h), g = c.getContext('2d'), r = rng(seed);
+  const gr = g.createLinearGradient(0, 0, w, h);
+  gr.addColorStop(0, '#FBF9F4'); gr.addColorStop(1, '#ECE7DD');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 26; i++) {
+    g.strokeStyle = `rgba(120,115,105,${0.05 + r() * 0.12})`;
+    g.lineWidth = 0.6 + r() * 2.2;
+    g.beginPath();
+    let x = r() * w, y = -20;
+    g.moveTo(x, y);
+    for (let k = 0; k < 6; k++) {
+      const nx = x + (r() - .3) * w * .35, ny = y + h / 5;
+      g.quadraticCurveTo(x + (r() - .5) * 120, y + h / 10, nx, ny);
+      x = nx; y = ny;
+    }
+    g.stroke();
+  }
+  return c;
+}
+
+function plasterMatte(w, h, seed) {
+  const c = makeCanvas(w, h), g = c.getContext('2d'), r = rng(seed);
+  g.fillStyle = '#DCCFB6'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 120; i++) {
+    const x = r() * w, y = r() * h, rad = 20 + r() * 90;
+    g.fillStyle = `rgba(${r() > .5 ? '150,130,100' : '240,232,215'},${0.08 + r() * 0.1})`;
+    g.beginPath(); g.ellipse(x, y, rad, rad * (.4 + r() * .6), r() * 3, 0, 7); g.fill();
+  }
+  const id = g.getImageData(0, 0, w, h), d = id.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (r() - .5) * 46; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(id, 0, 0);
+  return c;
+}
+
+function plasterGloss(w, h) {
+  const c = makeCanvas(w, h), g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, w, h);
+  gr.addColorStop(0, '#FBF7EF'); gr.addColorStop(.5, '#EFE6D3'); gr.addColorStop(1, '#F8F2E6');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  // faint reflection of three arches (jharokha) — the "mirror" effect
+  g.fillStyle = 'rgba(120,90,50,0.10)';
+  for (let i = 0; i < 3; i++) {
+    const ax = w * (.22 + i * .28), aw = w * .16, top = h * .18, bot = h * .78;
+    g.beginPath();
+    g.moveTo(ax - aw / 2, bot); g.lineTo(ax - aw / 2, top + aw * .55);
+    g.quadraticCurveTo(ax - aw / 2, top, ax, top - aw * .15);
+    g.quadraticCurveTo(ax + aw / 2, top, ax + aw / 2, top + aw * .55);
+    g.lineTo(ax + aw / 2, bot); g.closePath(); g.fill();
+  }
+  // specular band
+  const sb = g.createLinearGradient(0, 0, w, h * .6);
+  sb.addColorStop(.30, 'rgba(255,255,255,0)'); sb.addColorStop(.42, 'rgba(255,255,255,.75)');
+  sb.addColorStop(.47, 'rgba(255,255,255,.15)'); sb.addColorStop(.55, 'rgba(255,255,255,.55)');
+  sb.addColorStop(.66, 'rgba(255,255,255,0)');
+  g.fillStyle = sb; g.fillRect(0, 0, w, h);
+  return c;
+}
+
+let TEX = null;
+function init() {
+  TEX = {
+    p1: paperTexture(C.paper, 11),
+    p2: paperTexture(C.paper3, 23),
+    p3: paperTexture(C.paper2, 37),
+    p4: paperTexture('#E6CFA6', 51),
+    marble: marbleTexture(640, 640, 7),
+    matte: plasterMatte(760, 640, 5),
+    gloss: plasterGloss(760, 640),
+  };
+  for (let i = 0; i < 6; i++) grains.push(makeGrain(100 + i));
+}
+
+// ---------- drawing primitives ----------
+function highlight(x, y, w, h, p, color = C.yellow, seed = 1) {
+  if (p <= 0) return;
+  const r = rng(seed), ww = w * eOut(p);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y + (r() - .5) * 6);
+  const steps = 8;
+  for (let i = 1; i <= steps; i++) ctx.lineTo(x + ww * i / steps, y + (r() - .5) * 7);
+  ctx.lineTo(x + ww + 4, y + h * .5);
+  for (let i = steps; i >= 0; i--) ctx.lineTo(x + ww * i / steps, y + h + (r() - .5) * 7);
+  ctx.closePath(); ctx.fill();
+}
+
+function text(str, x, y, font, color, align = 'left', alpha = 1) {
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.font = font; ctx.fillStyle = color;
+  ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillText(str, x, y); ctx.restore();
+}
+
+// headline that rises in from a mask, word-by-word feel
+function riseText(str, x, y, size, p, color = C.ink) {
+  if (p <= 0) return;
+  const e = eOut(p);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x - 10, y - size * 1.05, 1800, size * 1.35); ctx.clip();
+  text(str, x, y + (1 - e) * size * 1.1, `900 ${size}px ${HEAD}`, color);
+  ctx.restore();
+}
+
+function typeText(str, x, y, font, color, p) {
+  const n = Math.floor(str.length * clamp(p));
+  if (n <= 0) return;
+  text(str.slice(0, n), x, y, font, color);
+}
+
+function tag(label, x, y, p, seed) {
+  // yellow highlight label in mono caps
+  if (p <= 0) return;
+  ctx.save(); ctx.font = `700 30px ${MONO}`;
+  const w = ctx.measureText(label).width;
+  ctx.restore();
+  highlight(x - 14, y - 32, w + 28, 44, p, C.yellow, seed);
+  typeText(label, x, y, `700 30px ${MONO}`, C.ink, prog(p, .3, 1));
+}
+
+function caption(lines, x, y, p) {
+  lines.forEach((l, i) => {
+    const pp = prog(p, i * .25, i * .25 + .75);
+    text(l, x, y + i * 46 + (1 - eOut(pp)) * 16, `italic 36px ${SERIF}`, '#3A342C', 'left', pp);
+  });
+}
+
+function paperCard(tex, x) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 50; ctx.shadowOffsetX = -12;
+  ctx.fillStyle = '#000'; ctx.fillRect(x, 0, W, H);
+  ctx.restore();
+  ctx.drawImage(tex, x, 0);
+  // torn left edge
+  if (x > 0) {
+    const r = rng(Math.floor(x) % 97 + 3);
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.beginPath(); ctx.moveTo(x, 0);
+    for (let y = 0; y <= H; y += 18) ctx.lineTo(x + r() * 5, y);
+    ctx.lineTo(x - 2, H); ctx.closePath(); ctx.fill();
+  }
+}
+
+// ---------- SCENE 1: title ----------
+function scene1(t) {
+  ctx.drawImage(TEX.p1, 0, 0);
+  // perspective tile floor at bottom
+  const pf = prog(t, .5, 2.0);
+  ctx.save();
+  const horizon = 760, vx = W / 2;
+  ctx.beginPath(); ctx.rect(0, horizon, W, H - horizon); ctx.clip();
+  // checker tiles
+  const rows = 7, cols = 22;
+  for (let r = 0; r < rows; r++) {
+    const y0 = horizon + Math.pow(r / rows, 1.8) * (H - horizon + 120);
+    const y1 = horizon + Math.pow((r + 1) / rows, 1.8) * (H - horizon + 120);
+    for (let c = -cols / 2; c < cols / 2; c++) {
+      const k = (r + c + 100) % 2;
+      const appear = prog(pf, ((c + cols / 2) / cols) * .6, ((c + cols / 2) / cols) * .6 + .4);
+      if (appear <= 0) continue;
+      const sx0 = (y0 - horizon) / (H - horizon), sx1 = (y1 - horizon) / (H - horizon);
+      const xa = vx + c * 150 * sx0, xb = vx + (c + 1) * 150 * sx0;
+      const xc = vx + (c + 1) * 150 * sx1, xd = vx + c * 150 * sx1;
+      ctx.globalAlpha = appear;
+      ctx.fillStyle = k ? '#2A2622' : '#F4F0E8';
+      ctx.beginPath(); ctx.moveTo(xa, y0); ctx.lineTo(xb, y0); ctx.lineTo(xc, y1); ctx.lineTo(xd, y1); ctx.closePath(); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+  // fade into paper at horizon
+  const fg = ctx.createLinearGradient(0, horizon, 0, horizon + 140);
+  fg.addColorStop(0, C.paper); fg.addColorStop(1, 'rgba(239,230,212,0)');
+  ctx.fillStyle = fg; ctx.fillRect(0, horizon, W, 140);
+  ctx.restore();
+
+  typeText('INDIA  ·  PALACE FLOORS  ·  1500s–1800s', 160, 250, `600 30px ${MONO}`, C.red, prog(t, .05, .7));
+  ctx.fillStyle = C.red; ctx.fillRect(160, 272, 760 * eOut(prog(t, .1, .8)), 4);
+
+  // headline
+  const size = 118;
+  riseText("India's palaces", 160, 430, size, prog(t, .25, .7));
+  // line 2 with highlight on "floor"
+  ctx.save(); ctx.font = `900 ${size}px ${HEAD}`;
+  const pre = 'were built from the ', w1 = ctx.measureText(pre).width, wf = ctx.measureText('floor').width;
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath(); ctx.rect(150, 560 - size * 1.05, 1800, size * 1.35); ctx.clip();
+  const e2 = eOut(prog(t, .5, .95)), oy = (1 - e2) * size * 1.1;
+  highlight(160 + w1 - 10, 560 - size * .82 + oy, wf + 20, size * .95, prog(t, 1.0, 1.4), C.yellow, 4);
+  text(pre + 'floor up.', 160, 560 + oy, `900 ${size}px ${HEAD}`, C.ink);
+  ctx.restore();
+}
+
+// ---------- SCENE 2: inlaid marble (Agra) ----------
+const PETAL_COLORS = [C.carnelian, C.lapis, C.jade, C.jasper, C.carnelian, C.lapis, C.jade, C.jasper];
+const PETAL_LAND = i => .6 + i * .12;  // local time each petal lands (sound syncs to this)
+
+function star8(cx, cy, R, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 16; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 8, rad = i % 2 ? r : R;
+    const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  }
+  ctx.closePath();
+}
+
+function scene2(t) {
+  ctx.drawImage(TEX.p2, 0, 0);
+  const cx = 1290, cy = 545, S = 640;
+  const pIn = eOut(prog(t, 0, .5));
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate((1 - pIn) * .15 - .03); ctx.scale(.9 + .1 * pIn, .9 + .1 * pIn);
+  // slab shadow + marble
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+  ctx.fillStyle = '#fff'; ctx.fillRect(-S / 2, -S / 2, S, S); ctx.restore();
+  ctx.drawImage(TEX.marble, -S / 2, -S / 2);
+  // border inlay band
+  const pb = prog(t, .2, .9);
+  ctx.strokeStyle = C.onyx; ctx.lineWidth = 10;
+  ctx.setLineDash([2400 * pb, 4000]); ctx.strokeRect(-S / 2 + 34, -S / 2 + 34, S - 68, S - 68);
+  ctx.lineWidth = 3; ctx.strokeRect(-S / 2 + 54, -S / 2 + 54, S - 108, S - 108);
+  // 8-point star outline
+  ctx.setLineDash([2600 * prog(t, .15, .8), 4000]);
+  ctx.strokeStyle = C.onyx; ctx.lineWidth = 6;
+  star8(0, 0, 250, 150); ctx.stroke();
+  ctx.setLineDash([]);
+  // fill star inner with faint jasper once outline done
+  const pf = prog(t, .7, 1.0);
+  if (pf > 0) { ctx.globalAlpha = .25 * pf; ctx.fillStyle = C.jasper; star8(0, 0, 250, 150); ctx.fill(); ctx.globalAlpha = 1; }
+
+  // petals fly in
+  for (let i = 0; i < 8; i++) {
+    const land = PETAL_LAND(i), pp = prog(t, land - .35, land);
+    if (pp <= 0) continue;
+    const a = -Math.PI / 2 + i * Math.PI / 4;
+    const e = eBack(pp);
+    const fx = Math.cos(a) * 900, fy = Math.sin(a) * 900 - 300;
+    const tx = Math.cos(a) * 92, ty = Math.sin(a) * 92;
+    ctx.save();
+    ctx.translate(lerp(fx, tx, e), lerp(fy, ty, e));
+    ctx.rotate(a + Math.PI / 2 + (1 - pp) * 2.5);
+    if (pp < 1) { ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 20 * (1 - pp) + 4; ctx.shadowOffsetY = 20 * (1 - pp) + 2; }
+    ctx.fillStyle = PETAL_COLORS[i];
+    ctx.beginPath(); ctx.ellipse(0, 0, 30, 66, 0, 0, 7); ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(-6, -10, 12, 36, 0, 0, 7); ctx.stroke();
+    ctx.strokeStyle = C.onyx; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, 0, 30, 66, 0, 0, 7); ctx.stroke();
+    ctx.restore();
+  }
+  // centre stone
+  const pc = eBack(prog(t, 1.55, 1.8));
+  if (pc > 0) {
+    ctx.fillStyle = C.onyx; ctx.beginPath(); ctx.arc(0, 0, 30 * pc, 0, 7); ctx.fill();
+    ctx.fillStyle = C.yellow; ctx.beginPath(); ctx.arc(0, 0, 14 * pc, 0, 7); ctx.fill();
+  }
+  // ring of small diamonds
+  for (let i = 0; i < 16; i++) {
+    const pd = eBack(prog(t, 1.2 + i * .03, 1.4 + i * .03));
+    if (pd <= 0) continue;
+    const a = i * Math.PI / 8 + Math.PI / 16;
+    ctx.save(); ctx.translate(Math.cos(a) * 205, Math.sin(a) * 205); ctx.rotate(a); ctx.scale(pd, pd);
+    ctx.fillStyle = i % 2 ? C.lapis : C.carnelian;
+    ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(0, -8); ctx.lineTo(12, 0); ctx.lineTo(0, 8); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // callouts
+  const labels = [
+    { txt: 'carnelian', i: 0, lx: 1700, ly: 230 },
+    { txt: 'lapis lazuli', i: 1, lx: 1720, ly: 840 },
+    { txt: 'jade', i: 6, lx: 860, ly: 880 },
+  ];
+  labels.forEach((L, k) => {
+    const pl = prog(t, 1.45 + k * .15, 1.85 + k * .15);
+    if (pl <= 0) return;
+    const a = -Math.PI / 2 + L.i * Math.PI / 4;
+    const px = cx + Math.cos(a) * 110, py = cy + Math.sin(a) * 110;
+    const ex = lerp(px, L.lx, eOut(pl)), ey = lerp(py, L.ly, eOut(pl));
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(px, py, 7, 0, 7); ctx.fill();
+    if (pl > .6) {
+      ctx.font = `600 28px ${MONO}`;
+      const w = ctx.measureText(L.txt).width;
+      const bx = L.lx > cx ? L.lx - w - 30 : L.lx - 10;
+      ctx.fillStyle = '#fff'; ctx.fillRect(bx, L.ly - 24, w + 30, 46);
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.strokeRect(bx, L.ly - 24, w + 30, 46);
+      typeText(L.txt, bx + 15, L.ly + 9, `600 28px ${MONO}`, C.ink, prog(pl, .6, 1));
+    }
+  });
+
+  // left copy
+  tag('AGRA · MUGHAL', 140, 250, prog(t, .15, .6), 8);
+  riseText('Stone set', 140, 400, 96, prog(t, .3, .7));
+  riseText('in stone.', 140, 500, 96, prog(t, .42, .82));
+  caption(['White marble floors inlaid', 'with coloured stone in', 'geometric stars and flowers.'], 140, 600, prog(t, .7, 1.6));
+}
+
+// ---------- SCENE 3: pachisi court (Fatehpur Sikri) ----------
+const CS = 32; // cell size
+function pachisiCells() {
+  const cells = [];
+  for (let arm = 0; arm < 4; arm++) {
+    for (let row = 2; row <= 9; row++) for (let col = -1; col <= 1; col++) {
+      const lx = col, ly = -row;
+      const ang = arm * Math.PI / 2;
+      const x = lx * Math.cos(ang) - ly * Math.sin(ang), y = lx * Math.sin(ang) + ly * Math.cos(ang);
+      const safe = (col !== 0 && row === 5) || (col === 0 && row === 9);
+      cells.push({ x, y, arm, row, col, safe });
+    }
+  }
+  return cells;
+}
+const CELLS = pachisiCells();
+const HOP_START = 1.3, HOP_DT = .2, HOPS = 6; // pieces hop; sound syncs to this
+
+function scene3(t) {
+  ctx.drawImage(TEX.p3, 0, 0);
+  const cx = 1290, cy = 545;
+  const zoom = 1 + .06 * eInOut(prog(t, 0, 2.6));
+  ctx.save();
+  ctx.translate(cx, cy); ctx.scale(zoom, zoom);
+  // courtyard paving (red sandstone slabs)
+  const pc = eOut(prog(t, 0, .45));
+  const cw = 740, ch = 740;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(-cw / 2, -ch / 2, cw, ch * pc); ctx.clip();
+  ctx.fillStyle = C.sand; ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+  ctx.strokeStyle = 'rgba(60,20,10,.35)'; ctx.lineWidth = 2;
+  const rr = rng(9);
+  for (let y = -ch / 2; y < ch / 2; y += 74) {
+    const off = (Math.round((y + ch / 2) / 74) % 2) * 60;
+    ctx.beginPath(); ctx.moveTo(-cw / 2, y); ctx.lineTo(cw / 2, y); ctx.stroke();
+    for (let x = -cw / 2 - off; x < cw / 2; x += 120 + rr() * 40) {
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 74); ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // centre square
+  const pcen = eBack(prog(t, .3, .6));
+  if (pcen > 0) {
+    ctx.save(); ctx.scale(pcen, pcen);
+    ctx.fillStyle = '#F1E4CF'; ctx.fillRect(-CS * 1.5, -CS * 1.5, CS * 3, CS * 3);
+    ctx.strokeStyle = '#3B1E14'; ctx.lineWidth = 3; ctx.strokeRect(-CS * 1.5, -CS * 1.5, CS * 3, CS * 3);
+    ctx.beginPath(); ctx.moveTo(-CS * 1.5, -CS * 1.5); ctx.lineTo(CS * 1.5, CS * 1.5);
+    ctx.moveTo(CS * 1.5, -CS * 1.5); ctx.lineTo(-CS * 1.5, CS * 1.5); ctx.stroke();
+    ctx.restore();
+  }
+  // board cells
+  CELLS.forEach((c, i) => {
+    const d = c.row / 9;
+    const pa = eBack(prog(t, .4 + d * .7 + c.arm * .04, .6 + d * .7 + c.arm * .04));
+    if (pa <= 0) return;
+    ctx.save(); ctx.translate(c.x * CS, c.y * CS); ctx.scale(pa, pa);
+    ctx.fillStyle = (c.row + c.col) % 2 ? '#F1E4CF' : '#E2CBA8';
+    ctx.fillRect(-CS / 2, -CS / 2, CS, CS);
+    ctx.strokeStyle = '#3B1E14'; ctx.lineWidth = 2; ctx.strokeRect(-CS / 2, -CS / 2, CS, CS);
+    if (c.safe) {
+      ctx.strokeStyle = C.red; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-9, -9); ctx.lineTo(9, 9); ctx.moveTo(9, -9); ctx.lineTo(-9, 9); ctx.stroke();
+    }
+    ctx.restore();
+  });
+
+  // human "pieces" hopping along the arms
+  const pieceCols = [C.lapis, C.jade, C.yellow, C.carnelian];
+  for (let k = 0; k < 4; k++) {
+    const pp = prog(t, 1.1 + k * .05, 1.35 + k * .05);
+    if (pp <= 0) continue;
+    const hopT = (t - HOP_START) / HOP_DT;
+    const step = clamp(Math.floor(hopT), 0, HOPS), frac = hopT >= 0 && hopT < HOPS ? hopT - Math.floor(hopT) : 0;
+    const r0 = 9 - Math.min(step, HOPS), r1 = 9 - Math.min(step + 1, HOPS);
+    const rowNow = step >= HOPS ? 9 - HOPS : lerp(r0, r1, eInOut(frac));
+    const ang = k * Math.PI / 2;
+    const lx = 1, ly = -rowNow;
+    const x = (lx * Math.cos(ang) - ly * Math.sin(ang)) * CS, y = (lx * Math.sin(ang) + ly * Math.cos(ang)) * CS;
+    const lift = Math.sin(frac * Math.PI) * 18;
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, 4, 13, 7, 0, 0, 7); ctx.fill();
+    ctx.translate(0, -lift);
+    const s = eBack(pp); ctx.scale(s, s);
+    // top-down person: robe disc + head
+    ctx.fillStyle = pieceCols[k]; ctx.beginPath(); ctx.arc(0, 0, 13, 0, 7); ctx.fill();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#F6E7CF'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  tag('FATEHPUR SIKRI', 140, 250, prog(t, .15, .6), 12);
+  riseText('A floor you', 140, 400, 96, prog(t, .3, .7));
+  riseText('could play on.', 140, 500, 96, prog(t, .42, .82));
+  caption(['A giant pachisi board set into', 'the courtyard. Legend says Akbar', 'used courtiers as live pieces.'], 140, 600, prog(t, .7, 1.6));
+}
+
+// ---------- SCENE 4: araish polished lime (Rajasthan) ----------
+const PX = 1000, PY = 220, PW = 760, PH = 640;
+function polishPos(s) { // s in [0,4]
+  const j = Math.min(3, Math.floor(s)), f = s - j;
+  const rowY = PY + 90 + j * 153;
+  const x = j % 2 === 0 ? lerp(PX + 70, PX + PW - 70, f) : lerp(PX + PW - 70, PX + 70, f);
+  return [x, rowY + Math.sin(f * Math.PI * 4) * 14];
+}
+
+function scene4(t) {
+  ctx.drawImage(TEX.p4, 0, 0);
+  const pIn = eOut(prog(t, 0, .45));
+  ctx.save();
+  ctx.translate(0, (1 - pIn) * 80); ctx.globalAlpha = pIn;
+  // frame
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
+  ctx.fillStyle = '#7A3E1D'; ctx.fillRect(PX - 22, PY - 22, PW + 44, PH + 44); ctx.restore();
+  ctx.drawImage(TEX.matte, PX, PY);
+  // glossy area revealed along the polishing path
+  const ps = eInOut(prog(t, .45, 1.85)) * 4;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(PX, PY, PW, PH); ctx.clip();
+  ctx.beginPath();
+  for (let s = 0; s <= ps; s += .02) { const [x, y] = polishPos(s); ctx.moveTo(x + 105, y); ctx.arc(x, y, 105, 0, Math.PI * 2); }
+  if (ps >= 3.98) ctx.rect(PX, PY, PW, PH);
+  ctx.clip();
+  ctx.drawImage(TEX.gloss, PX, PY);
+  // moving sheen
+  const sx = PX - 300 + ((t * 600) % (PW + 600));
+  const sg = ctx.createLinearGradient(sx, PY, sx + 200, PY + PH);
+  sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,.5)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sg; ctx.fillRect(PX, PY, PW, PH);
+  ctx.restore();
+  // agate polishing stone
+  if (t > .4 && t < 2.0) {
+    const [x, y] = polishPos(Math.min(ps, 3.999));
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-.4 + Math.sin(t * 18) * .08);
+    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 14;
+    ctx.fillStyle = '#6B2E22'; ctx.beginPath(); ctx.ellipse(0, 0, 58, 38, 0, 0, 7); ctx.fill();
+    ctx.shadowColor = 'transparent';
+    const bands = ['#8C3E2C', '#C27A55', '#E7C7A4', '#9B4A33', '#D9A27A'];
+    bands.forEach((b, i) => { ctx.strokeStyle = b; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, 0, 50 - i * 9, 31 - i * 5.6, 0, 0, 7); ctx.stroke(); });
+    ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.ellipse(-18, -14, 14, 6, -.3, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+  // "matte" vs "mirror" labels
+  const pl = prog(t, 1.9, 2.15);
+  if (pl > 0) {
+    typeText('→ mirror finish', PX + PW - 300, PY + PH + 70, `600 28px ${MONO}`, C.ink, pl);
+  }
+  tag('RAJASTHAN · ARAISH', 140, 250, prog(t, .15, .6), 15);
+  riseText('Polished like', 140, 400, 96, prog(t, .3, .7));
+  riseText('a mirror.', 140, 500, 96, prog(t, .42, .82));
+  caption(['Lime plaster, buffed with', 'agate stones until it', 'shines like marble.'], 140, 600, prog(t, .7, 1.6));
+}
+
+// ---------- end strip ----------
+function endStrip(t) { // t = global time
+  const p = eOut(prog(t, 9.0, 9.35));
+  if (p <= 0) return;
+  const h = 150, y = H - h * p;
+  ctx.fillStyle = C.ink; ctx.fillRect(0, y, W, h + 2);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, y, W, h); ctx.clip();
+  const pt = eOut(prog(t, 9.15, 9.5));
+  text('Status, underfoot.', W / 2, y + 98 + (1 - pt) * 60, `900 72px ${HEAD}`, C.yellow, 'center');
+  ctx.restore();
+}
+
+// ---------- compositor ----------
+const SCENES = [
+  { start: 0, fn: scene1, tex: 'p1' },
+  { start: 2.6, fn: scene2, tex: 'p2' },
+  { start: 5.2, fn: scene3, tex: 'p3' },
+  { start: 7.8, fn: scene4, tex: 'p4' },
+];
+const TRANS = .4;
+
+function draw(t, frame) {
+  if (!TEX) init();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+
+  // slow camera push + tiny stop-motion jitter (changes every 2 frames)
+  const jr = rng(Math.floor(frame / 2) + 1);
+  const jx = (jr() - .5) * 2.2, jy = (jr() - .5) * 2.2;
+  const push = 1 + .025 * (t % 2.6) / 2.6;
+  ctx.save();
+  ctx.translate(W / 2 + jx, H / 2 + jy); ctx.scale(push, push); ctx.translate(-W / 2, -H / 2);
+
+  let idx = 0;
+  for (let i = 0; i < SCENES.length; i++) if (t >= SCENES[i].start) idx = i;
+  const cur = SCENES[idx], lt = t - cur.start;
+  if (idx > 0 && lt < TRANS) {
+    const prev = SCENES[idx - 1];
+    ctx.save(); prev.fn(t - prev.start); ctx.restore();
+    const x = W * (1 - eInOut(lt / TRANS));
+    ctx.save();
+    paperCard(TEX[cur.tex], x);
+    ctx.translate(x, 0);
+    ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+    cur.fn(lt);
+    ctx.restore();
+  } else {
+    ctx.save(); cur.fn(lt); ctx.restore();
+  }
+  ctx.restore();
+
+  endStrip(t);
+
+  // grain
+  ctx.save();
+  ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .22;
+  ctx.drawImage(grains[frame % grains.length], 0, 0, W, H);
+  ctx.restore();
+  // vignette
+  const vg = ctx.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H * 1.05);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,25,10,.38)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  // fade in / out
+  const fade = Math.max(1 - prog(t, 0, .25), prog(t, 9.7, 10));
+  if (fade > 0) { ctx.fillStyle = `rgba(0,0,0,${fade})`; ctx.fillRect(0, 0, W, H); }
+}
+window.draw = draw;
+window.SYNC = { PETAL_LAND: [0,1,2,3,4,5,6,7].map(PETAL_LAND), HOP_START, HOP_DT, HOPS };
+</script>
+</body>
+</html>
